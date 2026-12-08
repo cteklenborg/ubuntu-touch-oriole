@@ -57,7 +57,6 @@ power_stats.ko
 acpm_mbox_test.ko
 exynos-dm.ko
 exynos_pm_qos.ko
-google_modemctl.ko
 slc_pt.ko
 slc_dummy.ko
 slc_acpm.ko
@@ -77,6 +76,7 @@ dbgcore-dump.ko
 exynos-seclog.ko
 boot_control_sysfs.ko
 kernel-top.ko
+google_modemctl.ko
 max77826-gs-regulator.ko
 pmic_class.ko
 s2mpg10-regulator.ko

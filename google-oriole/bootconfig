@@ -1,1 +1,2 @@
 androidboot.boot_devices=14700000.ufs
+androidboot.wait_for_udc=true

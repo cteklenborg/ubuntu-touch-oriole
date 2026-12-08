@@ -1,7 +1,7 @@
 # Google Pixel 6 (oriole) — Tensor G1 / GS101
 # Abgeleitet vom Pixel-Fold-Port (github.com/sandrrei/google-felix, Apache-2.0),
 # der wiederum auf UBports' Pixel-9-Port basiert.
-# Mit "TODO(gerät)" markierte Werte müssen noch mit der Stock-Firmware abgeglichen werden.
+# Werte mit der Stock-Firmware CP1A.260405.005 abgeglichen.
 deviceinfo_name="Google Pixel 6"
 deviceinfo_manufacturer="Google"
 deviceinfo_codename="oriole"
@@ -28,9 +28,10 @@ deviceinfo_kernel_kconfig_ext_files="private/devices/google/gs101/Kconfig.ext.gs
 deviceinfo_kernel_env="KCONFIG_EXT_MODULES_PREFIX=../ KCONFIG_SOC_GS_PREFIX=../private/google-modules/soc/gs/ BCMDHD=4389 KCFLAGS=-D__ANDROID_COMMON_KERNEL__"
 deviceinfo_kernel_dtstree="private/devices/google/gs101/dts private/devices/google/raviole/dts"
 deviceinfo_kernel_dtc_include="private/google-modules/soc/gs/include/dtc"
-# earlycon/UART und UFS aus private/devices/google/gs101/dts/gs101.dtsi (bootargs)
-# TODO(gerät): mit /proc/cmdline bzw. der Stock-vendor_boot-cmdline abgleichen
-deviceinfo_kernel_vendor_cmdline="lsm=landlock,lockdown,yama,loadpin,safesetid,integrity,apparmor,selinux console=tty0 earlycon=exynos4210,mmio32,0x10A00000 console=ttySAC0,115200 androidboot.console=ttySAC0 printk.devkmsg=on cgroup.memory=nokmem rcupdate.rcu_expedited=1 rcu_nocbs=all swiotlb=noforce at24.write_timeout=100 log_buf_len=1024K bootconfig systempart=/dev/mapper/system kvm-arm.mode=nvhe"
+# Abgeglichen mit Stock-vendor_boot CP1A.260405.005: deren load_sequential-, dma32-,
+# rcu- und rodata-Parameter übernommen (ohne fips140/dyndbg/cma_sysfs/android_arch_*),
+# plus earlycon/Konsole (UART aus gs101.dtsi) und die Halium-Parameter.
+deviceinfo_kernel_vendor_cmdline="lsm=landlock,lockdown,yama,loadpin,safesetid,integrity,apparmor,selinux console=tty0 earlycon=exynos4210,mmio32,0x10A00000 console=ttySAC0,115200 androidboot.console=ttySAC0 exynos_mfc.load_sequential=1 exynos_drm.load_sequential=1 pcie-exynos-core.load_sequential=1 g2d.load_sequential=1 disable_dma32=on printk.devkmsg=on rcupdate.rcu_expedited=1 rcu_nocbs=all rcutree.enable_rcu_lazy swiotlb=noforce cgroup.memory=nokmem rodata=on at24.write_timeout=100 log_buf_len=1024K bootconfig systempart=/dev/mapper/system kvm-arm.mode=nvhe"
 
 # gs101_base + raviole ext_modules (private/devices/google/{gs101,raviole}/BUILD.bazel),
 # plus hdcp/samsung (von display/samsung benötigt). Reihenfolge sortiert build-kernel.sh selbst.
@@ -44,7 +45,7 @@ deviceinfo_flash_offset_ramdisk="0x11000000"
 deviceinfo_flash_offset_tags="0x10000100"
 deviceinfo_flash_offset_dtb="0x11f00000"
 deviceinfo_bootimg_qcdt="false"
-# Partitionsgrößen geprüft (fastboot getvar); TODO(gerät): Header-Version mit Stock-Image abgleichen
+# Partitionsgrößen (fastboot getvar) und Header v4/Page-Size/Lade-Adressen mit Stock-Images abgeglichen
 deviceinfo_bootimg_header_version="4"
 deviceinfo_bootimg_partition_size="$((64*$((2**20))))"
 # per fastboot getvar am Gerät gemessen (CP1A.260405.005): vendor_boot_a 0x4000000
@@ -53,7 +54,7 @@ deviceinfo_bootimg_os_version="16"
 deviceinfo_bootimg_os_patch_level="2026-04"
 # Pixel 6 kam mit Android 12: weder init_boot noch vendor_kernel_boot.
 # Erststufen-Module und dtb landen im vendor_boot-Ramdisk
-# (vendor-ramdisk-overlay/lib/modules/modules.load).
+# (vendor-ramdisk-overlay/lib/modules/modules.load, Reihenfolge aus dem Stock-vendor_boot, ohne fips140.ko).
 deviceinfo_bootimg_has_init_boot_partition="false"
 deviceinfo_bootimg_has_vendor_kernel_boot_partition="false"
 deviceinfo_vendor_bootconfig_path="bootconfig"
