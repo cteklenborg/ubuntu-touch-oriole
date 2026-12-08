@@ -23,7 +23,8 @@ Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
 | Akku-Anzeige | ✅ |
 | GPS | 🟡 Satelliten werden empfangen, Ortung nicht bestätigt (kein A-GPS) |
 | Mobilfunk (Anrufe, SMS, Daten) | 🟡 oFono erkennt beide Modems (HIDL radio@1.x), ohne SIM nicht getestet |
-| Fingerabdruck, Hotspot, NFC, UWB | ❌ / offen |
+| Fingerabdruck | ❌ eigenes Projekt: `../../ubuntu-touch-fingerprint` |
+| Hotspot, NFC, UWB | ❌ / offen |
 
 ## Voraussetzungen
 
