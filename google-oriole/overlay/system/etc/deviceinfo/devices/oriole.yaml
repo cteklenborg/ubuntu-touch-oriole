@@ -1,0 +1,20 @@
+oriole:
+  Name: oriole
+  PrettyName: Google Pixel 6
+  Vendor: Google
+  DeviceType: phone
+  # 1080x2400, ~411 ppi. 21 ist der bisherige Halium-Standard und passt laut Test.
+  GridUnit: 21
+  SupportedOrientations:
+    - Portrait
+    - InvertedPortrait
+    - Landscape
+    - InvertedLandscape
+  PrimaryOrientation: Portrait
+  OfonoPlugin: binder
+  # Frontkamera-Loch laut Stock-Overlay (config_mainBuiltInDisplayCutout):
+  #   Kreis um (540,64), r=33  ->  x 507..573, y 31..97
+  # Rechteck-Näherung aus dem Overlay: x 492, Breite 118, Höhe 128.
+  # Format: "x y Breite Höhe" in Pixeln; collapsed = eingeklappte Statusleiste.
+  DisplayCutoutsCollapsed: "492 0 118 63"
+  DisplayCutoutsExpanded: "492 0 118 128"
