@@ -5,3 +5,4 @@
 /google-oriole/build
 /google-oriole/out/
 /google-oriole/*.log
+/google-oriole/ota/

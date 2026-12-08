@@ -48,7 +48,7 @@ deviceinfo_bootimg_qcdt="false"
 deviceinfo_bootimg_header_version="4"
 deviceinfo_bootimg_partition_size="$((64*$((2**20))))"
 deviceinfo_bootimg_os_version="16"
-deviceinfo_bootimg_os_patch_level="2026-11"
+deviceinfo_bootimg_os_patch_level="2026-04"
 # Pixel 6 kam mit Android 12: weder init_boot noch vendor_kernel_boot.
 # Erststufen-Module und dtb landen im vendor_boot-Ramdisk
 # (vendor-ramdisk-overlay/lib/modules/modules.load).
