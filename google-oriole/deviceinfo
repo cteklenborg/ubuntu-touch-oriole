@@ -44,9 +44,11 @@ deviceinfo_flash_offset_ramdisk="0x11000000"
 deviceinfo_flash_offset_tags="0x10000100"
 deviceinfo_flash_offset_dtb="0x11f00000"
 deviceinfo_bootimg_qcdt="false"
-# TODO(gerät): Header-Version und Partitionsgrößen aus Stock-boot/vendor_boot prüfen
+# Partitionsgrößen geprüft (fastboot getvar); TODO(gerät): Header-Version mit Stock-Image abgleichen
 deviceinfo_bootimg_header_version="4"
 deviceinfo_bootimg_partition_size="$((64*$((2**20))))"
+# per fastboot getvar am Gerät gemessen (CP1A.260405.005): vendor_boot_a 0x4000000
+deviceinfo_vendor_boot_partition_size="$((64*$((2**20))))"
 deviceinfo_bootimg_os_version="16"
 deviceinfo_bootimg_os_patch_level="2026-04"
 # Pixel 6 kam mit Android 12: weder init_boot noch vendor_kernel_boot.

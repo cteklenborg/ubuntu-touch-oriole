@@ -32,3 +32,18 @@ die `google/gs101` und `google/raviole` bereits enthalten.
 - [ ] Mobilfunk (Anrufe, SMS, Daten)
 - [ ] Kameras, GPS, Sensoren
 - [ ] CI-Builds, Installer-Unterstützung, devices.ubuntu-touch.io
+
+## Referenzgerät
+
+Stand 2026-12-08, per `fastboot getvar`:
+
+| Wert | |
+|---|---|
+| Firmware | Android 16, `CP1A.260405.005` |
+| Bootloader | `slider-16.4-14548185` |
+| Baseband | `g5123b-145971-260109-B-14688209` |
+| `boot` / `vendor_boot` / `dtbo` | 64 MiB / 64 MiB / 16 MiB |
+| `init_boot`, `vendor_kernel_boot` | nicht vorhanden |
+| `super` | 0x1fc800000 (≈ 7,9 GiB) |
+
+> ⚠️ Keine Bootloader-/Radio-Images flashen, die älter als die obigen Versionen sind.
