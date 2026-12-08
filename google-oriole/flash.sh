@@ -10,14 +10,15 @@
 # Nie angefasst: bootloader, radio, vbmeta*. Damit bleibt das Gerät jederzeit über
 # den Fastboot-Modus (Power + Leiser) und flash.android.com rettbar.
 #
-# Aufruf:  ./flash.sh [-n] [-y] [image-verzeichnis]
+# Aufruf:  ./flash.sh [-n] [-y] [-k] [image-verzeichnis]
 #   -n   Probelauf: nur prüfen und anzeigen, nichts schreiben
 #   -y   ohne Rückfrage (nur wenn du weißt, was du tust)
+#   -k   Daten behalten: userdata/metadata NICHT löschen (Update eines laufenden Systems)
 #   image-verzeichnis: Standard "out" (boot.img, vendor_boot.img, dtbo.img, rootfs.img)
 set -euo pipefail
 
-DRY=0; YES=0
-while getopts "ny" o; do case $o in n) DRY=1;; y) YES=1;; *) exit 2;; esac; done
+DRY=0; YES=0; KEEP=0
+while getopts "nyk" o; do case $o in n) DRY=1;; y) YES=1;; k) KEEP=1;; *) exit 2;; esac; done
 shift $((OPTIND-1))
 IMG="${1:-out}"
 EXPECTED_PRODUCT=oriole
@@ -73,7 +74,7 @@ cat <<EOF
   Images:      $IMG/
   Modus:       $([ $DRY = 1 ] && echo "PROBELAUF – es wird nichts geschrieben" || echo "ECHT")
 
-  ⚠️  Alle Daten auf dem Telefon werden gelöscht.
+  Daten:       $([ $KEEP = 1 ] && echo "werden BEHALTEN (-k)" || echo "⚠️  werden GELÖSCHT")
   Rettung jederzeit: Fastboot-Modus -> flash.android.com -> Android 16 flashen.
 EOF
 
@@ -104,12 +105,16 @@ run resize-logical-partition system_$SLOT $SYSTEM_SIZE
 run flash system_$SLOT "$IMG/rootfs.img"
 
 # --- 3. Daten löschen im Bootloader ---------------------------------------
-say "3/3 userdata und metadata löschen (Bootloader)"
 run reboot bootloader
 [ $DRY = 1 ] || wait_mode bootloader
 [ $DRY = 1 ] || check_device
-run erase userdata
-run erase metadata
+if [ $KEEP = 1 ]; then
+    say "3/3 userdata bleibt erhalten (-k)"
+else
+    say "3/3 userdata und metadata löschen (Bootloader)"
+    run erase userdata
+    run erase metadata
+fi
 
 say "Fertig. Neustart."
 run reboot
