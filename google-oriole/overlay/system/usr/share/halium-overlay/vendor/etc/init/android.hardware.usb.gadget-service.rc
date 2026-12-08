@@ -1,0 +1,7 @@
+# Halium: USB-Gadget gehört usb-moded. Der Android-Gadget-HAL würde die
+# configfs-Gadgets umbauen und die RNDIS-Verbindung trennen (wie im Pixel-Fold-Port).
+service vendor.usb-gadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service_HALIUM_DISABLED
+    class hal
+    user system
+    group system shell mtp
+    disabled
