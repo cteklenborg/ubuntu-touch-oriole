@@ -30,6 +30,18 @@ done
 mount -o bind /android/vendor/lib64/libc++.so /android/system/lib64/libc++.so
 mount -o bind /android/vendor/lib64/libdmabufheap.so /android/system/lib64/libdmabufheap.so
 
+# Halium has no product partition, so ro.product.product.* stay unset. The front
+# camera's software JPEG encoder reads the EXIF make/model from there and fails
+# ("CompressJpeg failed ... PropertyProxy returned error"), the Camera app then
+# waits forever after taking a selfie. Copy the vendor values (as in the felix port).
+for key in manufacturer model brand name device; do
+    cur=$(lxc-attach -n android --clear-env -- /system/bin/getprop "ro.product.product.$key")
+    val=$(lxc-attach -n android --clear-env -- /system/bin/getprop "ro.product.vendor.$key")
+    if [ -z "$cur" ] && [ -n "$val" ]; then
+        lxc-attach -n android --clear-env -- /system/bin/setprop "ro.product.product.$key" "$val"
+    fi
+done
+
 # DMA-BUF heaps need write access for Codec2 buffer allocation
 # Both host and container need this
 chmod 666 /dev/dma_heap/system /dev/dma_heap/system-uncached /dev/dma_heap/video_system /dev/dma_heap/video_system-uncached 2>/dev/null
