@@ -10,3 +10,4 @@
 /sources/wsl-kernel
 /logs/
 /.phablet-password
+/google-oriole/overlay/system/usr/lib/local-patches/*/

@@ -4,3 +4,11 @@ Dieses Verzeichnis ist abgeleitet von google-felix (Pixel-Fold-Port) von Sandro 
 https://github.com/sandrrei/google-felix, lizenziert unter der Apache License 2.0
 (siehe LICENSE). Geändert: Gerätedaten, Hardware-Adressen, Modullisten und
 Bootpartitionen für GS101/oriole; Fold-spezifische Teile entfernt.
+
+Fingerabdruck-Einbindung (overlay/system/usr/libexec/local-patches, local-patches.service,
+usr/lib/local-patches/*.manifest, tools/local-patches-payload.sh, udev-Regel) stammt aus
+dem Pixel-6a-Port google-bluejay (frankplus, https://github.com/frankplus/google-bluejay,
+Apache-2.0), dort wiederum aus dem UBports-Port volla-ansuz (Apache-2.0). Die zur
+Laufzeit eingebundenen Dateien kommen aus UBports-Paketen der Merge-Requests
+biometryd MR 54, lomiri MR 338 und lomiri-settings-components MR 48 (GPL/LGPL wie
+die jeweiligen Projekte) und werden beim Bauen heruntergeladen, nicht hier abgelegt.
