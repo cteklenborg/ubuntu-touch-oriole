@@ -1,0 +1,79 @@
+# Ubuntu Touch für Google Pixel 6 (oriole)
+
+Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
+(`oriole`, Google Tensor GS101). Abgeleitet vom Pixel-Fold-Port
+[google-felix](https://github.com/sandrrei/google-felix) (Apache-2.0, siehe `NOTICE`).
+
+> ⚠️ **Experimentell.** Installation löscht alle Daten. Bootloader und Modem-Firmware
+> werden **nie** angefasst; das Gerät lässt sich jederzeit über den Fastboot-Modus und
+> <https://flash.android.com> auf Android zurücksetzen.
+>
+> ⚠️ **Anti-Rollback:** Niemals ältere `bootloader`/`radio`-Images flashen und kein
+> Factory-`flash-all` mit älterer Firmware ausführen.
+
+## Stand
+
+| Funktion | Status |
+|---|---|
+| Boot, Display (1080×2400), Touch, Lomiri | ✅ |
+| WLAN | ✅ (nur `wlan0`; Hotspot noch nicht) |
+| Bluetooth | ✅ (Scan, Koppeln) |
+| Lautsprecher, Mikrofon | ✅ / erkannt |
+| Haupt- und Frontkamera, Fotos | ✅ |
+| Akku-Anzeige | ✅ |
+| GPS | 🟡 Satelliten werden empfangen, Ortung im Test (kein A-GPS) |
+| Mobilfunk (Anrufe, SMS, Daten) | ❓ Modem läuft, nicht getestet |
+| Fingerabdruck, Hotspot, NFC, UWB | ❌ / offen |
+
+## Voraussetzungen
+
+- Pixel 6 mit **Android 16** (getestet: `CP1A.260405.005`, Bootloader `slider-16.4-14548185`)
+- Bootloader entsperrt (*Entwickleroptionen → OEM-Entsperrung*, dann `fastboot flashing unlock`)
+- `fastboot` (Android platform-tools)
+
+## Bauen
+
+```sh
+./build.sh -b workdir                                     # Kernel, Boot-Images, device_oriole.tar.xz
+./build/prepare-fake-ota.sh out/device_oriole.tar.xz ota  # lädt rootfs + Halium
+./build/system-image-from-ota.sh ota/ubuntu_command out   # braucht sudo
+```
+
+Ergebnis in `out/`: `boot.img`, `vendor_boot.img`, `dtbo.img`, `rootfs.img`.
+
+## Installieren
+
+Telefon im Bootloader (aus, dann **Power + Leiser**):
+
+```sh
+./flash.sh -n    # Probelauf, schreibt nichts
+./flash.sh       # Neuinstallation: löscht userdata
+./flash.sh -k    # Update eines laufenden Systems, Daten bleiben
+```
+
+Ablauf: Bootloader → `boot`, `vendor_boot`, `dtbo`; fastbootd → `product`/`system_ext`
+löschen, `system` auf 4,5 GB vergrößern und `rootfs.img` flashen; Bootloader →
+`userdata`/`metadata` löschen (außer bei `-k`).
+
+Beim ersten Start formatiert das initrd `userdata`, danach startet der
+Einrichtungsassistent.
+
+## Zugriff per USB
+
+usb-moded stellt RNDIS bereit: Telefon `10.15.19.82`, SSH auf **Port 8022**
+(nur mit Schlüssel in `~phablet/.ssh/authorized_keys`).
+
+## Was die Anpassung macht (Überblick)
+
+| Bereich | Wo | Warum |
+|---|---|---|
+| Kernel | `deviceinfo`, `kernel/` | UBports gs-6.1-Kernel mit `gs101`/`raviole`-Konfiguration |
+| Startmodule | `vendor-ramdisk-overlay/lib/modules/modules.load` | Reihenfolge wie Stock-`vendor_boot` (Pixel 6 hat kein `vendor_kernel_boot`) |
+| Grafik | `overlay/.../device-hacks`, `lsc-wrapper.d`, `halium-overlay` | Vendor-libc++ für Mali, `vndservicemanager` für Halium, Ersatz für `libExynosHWCService` (`hwcservice-stub/`) |
+| Audio | `halium-overlay/.../audio_policy_configuration.xml`, Kopfhörerbuchse | pulseaudio-modules-droid |
+| WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | Modulreihenfolge (Netlink 31), nur `wlan0`, `bcmbtlinux` |
+| Kamera | `device-hacks` | `ro.product.product.*` für JPEG/EXIF der Frontkamera |
+| GPS | NetworkManager-Dispatcher | Referenzzeit nach erster Netzverbindung |
+| Debug | `ramdisk-overlay/scripts/halium` | Kernel-Log jedes Starts nach `userdata/bootlogs/` (abschalten: `touch /userdata/.no-bootlog`) |
+
+Herkunft der ersetzten Android-Dateien: `overlay/system/usr/share/halium-overlay/README.md`.
