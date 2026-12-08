@@ -25,7 +25,7 @@ die `google/gs101` und `google/raviole` bereits enthalten.
 - [x] Kernel-Quellen heruntergeladen (`sources/fetch.sh`)
 - [ ] Gerätedaten vom Pixel 6 auslesen (Firmware-Version, Kernel-Module, cmdline, DTBs)
 - [~] Geräte-Repo `google-oriole` (deviceinfo, Kernel-Config, Modulliste) – Entwurf steht, `TODO(gerät)`-Werte offen
-- [ ] Kernel baut
+- [x] Kernel baut (6.1.145, 320 Module, boot/vendor_boot/dtbo-Images)
 - [ ] Erster Boot, SSH über USB
 - [ ] Lomiri-Oberfläche
 - [ ] Touch, WLAN, Audio, Akku
