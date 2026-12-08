@@ -21,8 +21,8 @@ Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
 | Lautsprecher, Mikrofon | ✅ / erkannt |
 | Haupt- und Frontkamera, Fotos | ✅ |
 | Akku-Anzeige | ✅ |
-| GPS | 🟡 Satelliten werden empfangen, Ortung im Test (kein A-GPS) |
-| Mobilfunk (Anrufe, SMS, Daten) | ❓ Modem läuft, nicht getestet |
+| GPS | 🟡 Satelliten werden empfangen, Ortung nicht bestätigt (kein A-GPS) |
+| Mobilfunk (Anrufe, SMS, Daten) | 🟡 oFono erkennt beide Modems (HIDL radio@1.x), ohne SIM nicht getestet |
 | Fingerabdruck, Hotspot, NFC, UWB | ❌ / offen |
 
 ## Voraussetzungen
@@ -72,6 +72,7 @@ usb-moded stellt RNDIS bereit: Telefon `10.15.19.82`, SSH auf **Port 8022**
 | Grafik | `overlay/.../device-hacks`, `lsc-wrapper.d`, `halium-overlay` | Vendor-libc++ für Mali, `vndservicemanager` für Halium, Ersatz für `libExynosHWCService` (`hwcservice-stub/`) |
 | Audio | `halium-overlay/.../audio_policy_configuration.xml`, Kopfhörerbuchse | pulseaudio-modules-droid |
 | WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | Modulreihenfolge (Netlink 31), nur `wlan0`, `bcmbtlinux` |
+| Mobilfunk | `etc/ofono/binder.d/oriole.conf`, `oriole.yaml` (`OfonoPlugin: binder`) | HIDL-Radio über `/dev/hwbinder`, Slots `/ril_0`, `/ril_1` |
 | Kamera | `device-hacks` | `ro.product.product.*` für JPEG/EXIF der Frontkamera |
 | GPS | NetworkManager-Dispatcher | Referenzzeit nach erster Netzverbindung |
 | Debug | `ramdisk-overlay/scripts/halium` | Kernel-Log jedes Starts nach `userdata/bootlogs/` (abschalten: `touch /userdata/.no-bootlog`) |
