@@ -9,9 +9,13 @@ HERE=$(dirname "$(realpath "$0")")
 HOST_IP=10.15.19.100/24
 PHONE_IP=10.15.19.82
 
+# Das cdc_ether des WSL-Kernels ist ohne RNDIS gebaut (is_rndis() == 0) und lehnt
+# das Telefon mit "bad CDC descriptors" ab. Daher eigenes cdc_ether mit RNDIS-Erkennung.
 modprobe usbnet
-modprobe cdc_ether
-lsmod | grep -q '^rndis_host' || insmod "$HERE/rndis_host.ko"
+rmmod rndis_host 2>/dev/null || true
+rmmod cdc_ether  2>/dev/null || true
+insmod "$HERE/cdc_ether.ko"
+insmod "$HERE/rndis_host.ko"
 
 IF=""
 for i in $(seq 1 20); do
