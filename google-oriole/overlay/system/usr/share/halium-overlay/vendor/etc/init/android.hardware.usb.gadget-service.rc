@@ -5,3 +5,28 @@ service vendor.usb-gadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service
     user system
     group system shell mtp
     disabled
+
+# Halium (hat mit USB nichts zu tun, die Datei ist nur Träger, weil das
+# Halium-Overlay nur vorhandene Dateien ersetzen kann): hwcomposer mit 90 Hz
+# starten. Das Panel lehnt lokales HBM bei 60 Hz ab ("unexpected mode ... while
+# enabling LHBM"); ohne leuchtenden Kreis kann der Fingerabdrucksensor nicht anlernen.
+on init
+    setprop vendor.display.preferred_mode 1080x2400@90
+
+# Halium: storageproxyd erst bei post-fs-data starten (wie unter Android).
+# Unter Android ist /data beim frühen Start (class early_hal) noch nicht
+# verfügbar; die erste Instanz bedient nur RPMB und wird bei post-fs-data per
+# "restart storageproxyd" (init.gs101.rc) neu gestartet. In Halium ist /data
+# schon da: die erste Instanz initialisiert sofort den TD-Speicher
+# (/data/vendor/ss) und wird Millisekunden später per SIGKILL beendet. Trusty
+# behält beim Reconnect seinen Zustand, und das erste größere Commit (Speichern
+# einer Fingerabdruck-Vorlage) endet in einem Trusty-Assert
+# (block_get_cleared_super) und Kernel-Panic. "disabled" verhindert den frühen
+# Start; der restart bei post-fs-data startet den Dienst dann genau einmal.
+# Für andere Trusty-Geräte: Befehlszeile aus der eigenen Vendor-rc übernehmen.
+service storageproxyd /vendor/bin/storageproxyd -d /dev/trusty-ipc-dev0 -r /dev/sg1 -p /data/vendor/ss -t ufs
+    override
+    class early_hal
+    user system
+    group system
+    disabled

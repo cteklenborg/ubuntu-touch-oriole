@@ -23,7 +23,7 @@ Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
 | Akku-Anzeige | ✅ |
 | GPS | 🟡 Satelliten werden empfangen, Ortung nicht bestätigt (kein A-GPS) |
 | Mobilfunk (Anrufe, SMS, Daten) | 🟡 oFono erkennt beide Modems (HIDL radio@1.x), ohne SIM nicht getestet |
-| Fingerabdruck | ❌ eigenes Projekt: `../../ubuntu-touch-fingerprint` |
+| Fingerabdruck (unter dem Display) | ✅ Anlernen und Entsperren (Hintergrund und Werkzeuge: `../../ubuntu-touch-fingerprint`) |
 | Hotspot, NFC, UWB | ❌ / offen |
 
 ## Voraussetzungen
@@ -58,6 +58,19 @@ löschen, `system` auf 4,5 GB vergrößern und `rootfs.img` flashen; Bootloader 
 
 Beim ersten Start formatiert das initrd `userdata`, danach startet der
 Einrichtungsassistent.
+
+## Fingerabdruck – wie es funktioniert
+
+Der Goodix-UDFPS-Sensor braucht unter Halium vier Ergänzungen:
+
+| Teil | Datei | Grund |
+|---|---|---|
+| biometryd MR 54 + Lomiri/Settings-UDFPS-MRs | `usr/lib/local-patches/` | AIDL-Fingerprint-HAL, Sensor-Markierung und Fortschrittsanzeige |
+| Shared-Secret-Aushandlung | `oriole-sharedsecret.service` | ersetzt keystore2; sonst HMAC-Fehler beim Anlernen |
+| `libudfps-uiready.so` (LD_PRELOAD in biometryd) | `biometryd.service.d/oriole-udfps.conf` | schaltet lokales HBM und sendet `onUiReady`, wie SystemUI |
+| 90 Hz + storageproxyd erst bei post-fs-data | `halium-overlay/vendor/etc/init/…gadget-service.rc` | LHBM nur bei 90 Hz; früher Start von storageproxyd führt zu Trusty-Panic beim Speichern |
+
+Quellen der beiden Hilfsprogramme: Projekt `ubuntu-touch-fingerprint`.
 
 ## Zugriff per USB
 
