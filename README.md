@@ -21,7 +21,7 @@ die `google/gs101` und `google/raviole` bereits enthalten.
 ## Fortschritt
 
 - [x] Repo angelegt, Vorlagen geklont
-- [ ] Kernel-Quellen heruntergeladen (`sources/fetch.sh`)
+- [x] Kernel-Quellen heruntergeladen (`sources/fetch.sh`)
 - [ ] Gerätedaten vom Pixel 6 auslesen (Firmware-Version, Kernel-Module, cmdline, DTBs)
 - [ ] Geräte-Repo `google-oriole` (deviceinfo, Kernel-Config, Modulliste)
 - [ ] Kernel baut
