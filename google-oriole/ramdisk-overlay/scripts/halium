@@ -559,6 +559,19 @@ mountroot() {
 	[ `blkid $path -o value -s TYPE` = "ext4" ] && OPTIONS="data=journal,"
 	mount -o discard,$OPTIONS $path /tmpmnt
 
+	# oriole-Port-Debugging: das Kernel-Log jedes Starts auf userdata mitschreiben.
+	# Der Leser behält seinen Dateideskriptor über mount --move und switch_root
+	# hinweg, das Log läuft also bis zum nächsten Neustart weiter. Die letzten 8
+	# Starts bleiben erhalten. Abschalten: touch /userdata/.no-bootlog
+	if [ ! -e /tmpmnt/.no-bootlog ]; then
+		mkdir -p /tmpmnt/bootlogs
+		bootlog_n=$(( $(cat /tmpmnt/bootlogs/counter 2>/dev/null || echo 0) + 1 ))
+		echo $bootlog_n > /tmpmnt/bootlogs/counter
+		ls -1 /tmpmnt/bootlogs/kmsg-*.log 2>/dev/null | sort -t- -k2 -n | head -n -7 | xargs rm -f 2>/dev/null
+		cat /dev/kmsg > /tmpmnt/bootlogs/kmsg-$bootlog_n.log 2>&1 &
+		tell_kmsg "bootlog: writing kmsg to userdata/bootlogs/kmsg-$bootlog_n.log"
+	fi
+
 	# setup super partition if exists
 	if [ -n "/dev/disk/by-partlabel/super" ]; then
 		tell_kmsg "trying to parse and dmsetup subpartitions from super partition"
