@@ -18,3 +18,11 @@ oriole:
   # Format: "x y Breite Höhe" in Pixeln; collapsed = eingeklappte Statusleiste.
   DisplayCutoutsCollapsed: "492 0 118 63"
   DisplayCutoutsExpanded: "492 0 118 128"
+  # Fingerabdrucksensor unter dem Display, Panel-Pixel, aus getSensorProps des
+  # Goodix-HAL (x 540, y 1769, r 113). Zuerst mit HAL-gesteuertem lokalem HBM
+  # (wie Pixel 6a); falls der Pixel-6-HAL das nicht tut: udfpLocalHBM false
+  # (Lomiri dimmt und zeichnet den hellen Kreis).
+  udfpLocationX: 540
+  udfpLocationY: 1769
+  udfpSensorRadius: 113
+  udfpLocalHBM: true
