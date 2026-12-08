@@ -1,0 +1,6 @@
+google-oriole – Ubuntu-Touch-Geräteanpassung für das Google Pixel 6 (oriole)
+
+Dieses Verzeichnis ist abgeleitet von google-felix (Pixel-Fold-Port) von Sandro Rei,
+https://github.com/sandrrei/google-felix, lizenziert unter der Apache License 2.0
+(siehe LICENSE). Geändert: Gerätedaten, Hardware-Adressen, Modullisten und
+Bootpartitionen für GS101/oriole; Fold-spezifische Teile entfernt.

@@ -1,0 +1,70 @@
+# Google Pixel 6 (oriole) — Tensor G1 / GS101
+# Abgeleitet vom Pixel-Fold-Port (github.com/sandrrei/google-felix, Apache-2.0),
+# der wiederum auf UBports' Pixel-9-Port basiert.
+# Mit "TODO(gerät)" markierte Werte müssen noch mit der Stock-Firmware abgeglichen werden.
+deviceinfo_name="Google Pixel 6"
+deviceinfo_manufacturer="Google"
+deviceinfo_codename="oriole"
+deviceinfo_arch="aarch64"
+
+deviceinfo_kernel_source="https://gitlab.com/ubports/porting/community-ports/android12/generic/kernel-android-common.git"
+deviceinfo_kernel_source_branch="android14-6.1-halium"
+# UBports' gs-6.1-Monorepos enthalten bereits google/gs101 und google/raviole
+deviceinfo_kernel_extra_repos="
+private/devices=https://gitlab.com/ubports/porting/community-ports/android16/google-pixel-9/kernel-google-gs-6.1-devices.git#halium-16.0
+private/google-modules=https://gitlab.com/ubports/porting/community-ports/android16/google-pixel-9/kernel-google-gs-6.1-google-modules.git#halium-16.0
+"
+
+deviceinfo_kernel_clang_compile="true"
+deviceinfo_kernel_llvm_compile="true"
+deviceinfo_kernel_clang_branch="main-kernel-build-2023"
+deviceinfo_kernel_clang_revision="r487747c"
+deviceinfo_kernel_image_name="Image.lz4"
+deviceinfo_kernel_image_target="Image.lz4"
+deviceinfo_kernel_defconfig="gki_defconfig private/devices/google/gs101/gs101_defconfig private/devices/google/raviole/raviole_defconfig halium.config ../../kernel/oriole-halium.config"
+deviceinfo_kernel_localversion="-android14-11"
+deviceinfo_kernel_kconfig_ext_files="private/devices/google/gs101/Kconfig.ext.gs101 private/devices/google/raviole/Kconfig.ext.raviole"
+# BCMDHD wählt den WLAN-Chip: oriole hat bcm4389
+deviceinfo_kernel_env="KCONFIG_EXT_MODULES_PREFIX=../ KCONFIG_SOC_GS_PREFIX=../private/google-modules/soc/gs/ BCMDHD=4389 KCFLAGS=-D__ANDROID_COMMON_KERNEL__"
+deviceinfo_kernel_dtstree="private/devices/google/gs101/dts private/devices/google/raviole/dts"
+deviceinfo_kernel_dtc_include="private/google-modules/soc/gs/include/dtc"
+# earlycon/UART und UFS aus private/devices/google/gs101/dts/gs101.dtsi (bootargs)
+# TODO(gerät): mit /proc/cmdline bzw. der Stock-vendor_boot-cmdline abgleichen
+deviceinfo_kernel_vendor_cmdline="lsm=landlock,lockdown,yama,loadpin,safesetid,integrity,apparmor,selinux console=tty0 earlycon=exynos4210,mmio32,0x10A00000 console=ttySAC0,115200 androidboot.console=ttySAC0 printk.devkmsg=on cgroup.memory=nokmem rcupdate.rcu_expedited=1 rcu_nocbs=all swiotlb=noforce at24.write_timeout=100 log_buf_len=1024K bootconfig systempart=/dev/mapper/system kvm-arm.mode=nvhe"
+
+# gs101_base + raviole ext_modules (private/devices/google/{gs101,raviole}/BUILD.bazel),
+# plus hdcp/samsung (von display/samsung benötigt). Reihenfolge sortiert build-kernel.sh selbst.
+deviceinfo_kernel_external_modules="private/google-modules/soc/gs private/google-modules/trusty private/google-modules/bms/misc private/google-modules/hdcp/samsung private/google-modules/amplifiers/audiometrics private/google-modules/aoc private/google-modules/aoc/alsa private/google-modules/aoc/usb private/google-modules/bms private/google-modules/display/common/gs_drm private/google-modules/display/common/gs_panel private/google-modules/display/samsung private/google-modules/edgetpu/abrolhos/drivers/edgetpu private/google-modules/fingerprint/goodix/fps_touch_handler private/google-modules/gpu/mali_pixel private/google-modules/gpu/borr_mali_kbase private/google-modules/lwis private/google-modules/misc/sscoredump private/google-modules/power/mitigation private/google-modules/power/reset private/google-modules/video/gchips private/google-modules/amplifiers/snd_soc_wm_adsp private/google-modules/amplifiers/cs35l41 private/google-modules/amplifiers/cs40l25 private/google-modules/amplifiers/drv2624 private/google-modules/bluetooth/broadcom private/google-modules/gps/broadcom/bcm47765 private/google-modules/nfc private/google-modules/radio/samsung/s5300 private/google-modules/touch/common private/google-modules/touch/fts/ftm5_legacy private/google-modules/touch/sec private/google-modules/uwb/qorvo/dw3000/kernel private/google-modules/wlan/bcm4389"
+
+deviceinfo_ramdisk_compression="lz4"
+deviceinfo_flash_pagesize="2048"
+deviceinfo_flash_offset_base="0x0"
+deviceinfo_flash_offset_kernel="0x10008000"
+deviceinfo_flash_offset_ramdisk="0x11000000"
+deviceinfo_flash_offset_tags="0x10000100"
+deviceinfo_flash_offset_dtb="0x11f00000"
+deviceinfo_bootimg_qcdt="false"
+# TODO(gerät): Header-Version und Partitionsgrößen aus Stock-boot/vendor_boot prüfen
+deviceinfo_bootimg_header_version="4"
+deviceinfo_bootimg_partition_size="$((64*$((2**20))))"
+deviceinfo_bootimg_os_version="16"
+deviceinfo_bootimg_os_patch_level="2026-11"
+# Pixel 6 kam mit Android 12: weder init_boot noch vendor_kernel_boot.
+# Erststufen-Module und dtb landen im vendor_boot-Ramdisk
+# (vendor-ramdisk-overlay/lib/modules/modules.load).
+deviceinfo_bootimg_has_init_boot_partition="false"
+deviceinfo_bootimg_has_vendor_kernel_boot_partition="false"
+deviceinfo_vendor_bootconfig_path="bootconfig"
+
+# GS101_DTBS / RAVIOLE_DTBOS (private/devices/google/{gs101,raviole}/constants.bzl), nur oriole
+deviceinfo_dtb="gs101-a0.dtb gs101-b0.dtb"
+deviceinfo_dtbo="gs101-oriole.dtbo gs101-oriole-evt1_1.dtbo gs101-oriole-evt1.dtbo gs101-oriole-evt-wingboard.dtbo gs101-oriole-proto1_1.dtbo gs101-oriole-proto1.dtbo"
+deviceinfo_dtbo_flags="--page_size=4096 --id=/:board_id --rev=/:board_rev"
+
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_system_partition_size="4500M"
+
+deviceinfo_halium_version="16"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+deviceinfo_use_unified_recovery="true"
+deviceinfo_unified_recovery_ui_density="xxhdpi"

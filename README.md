@@ -16,6 +16,7 @@ die `google/gs101` und `google/raviole` bereits enthalten.
 | Pfad         | Inhalt                                                        |
 |--------------|---------------------------------------------------------------|
 | `reference/` | geklonte Vorlagen (felix), nicht versioniert                  |
+| `google-oriole/` | Geräte-Repo (deviceinfo, Kernel-Config, Overlays) |
 | `sources/`   | Kernel-Quellen und Build-Tools, nicht versioniert (`sources/fetch.sh`) |
 
 ## Fortschritt
@@ -23,7 +24,7 @@ die `google/gs101` und `google/raviole` bereits enthalten.
 - [x] Repo angelegt, Vorlagen geklont
 - [x] Kernel-Quellen heruntergeladen (`sources/fetch.sh`)
 - [ ] Gerätedaten vom Pixel 6 auslesen (Firmware-Version, Kernel-Module, cmdline, DTBs)
-- [ ] Geräte-Repo `google-oriole` (deviceinfo, Kernel-Config, Modulliste)
+- [~] Geräte-Repo `google-oriole` (deviceinfo, Kernel-Config, Modulliste) – Entwurf steht, `TODO(gerät)`-Werte offen
 - [ ] Kernel baut
 - [ ] Erster Boot, SSH über USB
 - [ ] Lomiri-Oberfläche
