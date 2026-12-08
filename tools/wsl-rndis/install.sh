@@ -28,28 +28,33 @@ install -m 644 "$HERE/cdc_ether.ko" "$HERE/rndis_host.ko" "$UPD/"
 depmod "$KVER"
 echo rndis_host > "$LOAD"
 
-cat > "$HELPER" <<'EOF'
+# Helfer: richtet jede rndis_host-Schnittstelle ein. Er sucht selbst, weil udev
+# beim RUN noch den alten Kernel-Namen (usb0) liefern kann, die Schnittstelle
+# aber schon enx<mac> heißt.
+cat > "$HELPER" <<'HELPER_EOF'
 #!/bin/sh
-# von udev aufgerufen: $1 = Schnittstellenname
-ip addr flush dev "$1"
-ip addr add 10.15.19.100/24 dev "$1"
-ip link set "$1" up
-EOF
+for n in /sys/class/net/*; do
+    [ "$(basename "$(readlink -f "$n/device/driver" 2>/dev/null)")" = rndis_host ] || continue
+    i=$(basename "$n")
+    ip addr flush dev "$i"
+    ip addr add 10.15.19.100/24 dev "$i"
+    ip link set "$i" up
+done
+HELPER_EOF
 chmod 755 "$HELPER"
 
-cat > "$RULE" <<EOF
-ACTION=="add", SUBSYSTEM=="net", DRIVERS=="rndis_host", RUN+="$HELPER %k"
-EOF
+echo "ACTION==\"add\", SUBSYSTEM==\"net\", DRIVERS==\"rndis_host\", RUN+=\"$HELPER\"" > "$RULE"
 udevadm control --reload
 
 # Jetzt gleich aktivieren: WSL-eigenes cdc_ether gegen unseres tauschen
-rmmod rndis_host 2>/dev/null || true
-rmmod cdc_ether 2>/dev/null || true
-modprobe rndis_host
-echo "Geladen: $(modinfo -F filename cdc_ether)"
+if ! modinfo -F filename cdc_ether | grep -q oriole-rndis || ! lsmod | grep -q '^rndis_host'; then
+    rmmod rndis_host 2>/dev/null || true
+    rmmod cdc_ether 2>/dev/null || true
+    modprobe rndis_host
+fi
+echo "cdc_ether: $(modinfo -F filename cdc_ether)"
 
 # Schon vorhandene Telefon-Schnittstellen sofort einrichten
-for n in /sys/class/net/*; do
-    [ "$(basename "$(readlink -f "$n/device/driver" 2>/dev/null)")" = rndis_host ] && "$HELPER" "$(basename "$n")" && echo "Eingerichtet: $(basename "$n")"
-done
+"$HELPER"
+ip -br addr | grep -E '^enx|^usb' || true
 ping -c 1 -W 2 10.15.19.82 >/dev/null && echo "Telefon erreichbar: ssh oriole" || echo "Telefon (noch) nicht erreichbar"
