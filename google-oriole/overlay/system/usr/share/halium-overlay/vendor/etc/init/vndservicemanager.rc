@@ -3,10 +3,10 @@ service vndservicemanager /vendor/bin/vndservicemanager /dev/vndbinder
     user system
     group system readproc
     file /dev/kmsg w
-    # Halium: kein selinuxfs-Status im Container; ohne die Stubs bricht der
-    # Android-16-vndservicemanager mit "selinux_status_open(true) >= 0" ab und
-    # reißt per onrestart alle Hersteller-HALs mit (auch hwcomposer/allocator).
-    # (wie im UBports-Pixel-9-Port und im Pixel-Fold-Port)
+    # Halium: no selinuxfs status in the container; without the stubs the
+    # Android 16 vndservicemanager aborts with "selinux_status_open(true) >= 0"
+    # and its onrestart takes all vendor HALs down with it (hwcomposer/allocator
+    # too). (As in the UBports Pixel 9 port and the Pixel Fold port.)
     setenv LD_PRELOAD libselinux_stubs.so
     task_profiles ServiceCapacityLow
     onrestart class_restart main

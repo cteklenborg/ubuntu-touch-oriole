@@ -1,12 +1,12 @@
 #!/bin/bash
-# Einmalig: RNDIS-Verbindung zum Ubuntu-Touch-Telefon unter WSL2 dauerhaft einrichten.
-#  - installiert cdc_ether.ko (mit RNDIS-Erkennung) und rndis_host.ko nach
-#    /lib/modules/<kernel>/updates/ (hat Vorrang vor dem cdc_ether des WSL-Kernels)
-#  - lädt rndis_host bei jedem WSL-Start (modules-load.d)
-#  - udev-Regel: jede neue RNDIS-Schnittstelle bekommt 10.15.19.100/24
-# Aufruf: sudo ./install.sh      Rückgängig: sudo ./install.sh --remove
+# One-time: set up the RNDIS connection to the Ubuntu Touch phone under WSL2 permanently.
+#  - installs cdc_ether.ko (with RNDIS detection) and rndis_host.ko to
+#    /lib/modules/<kernel>/updates/ (takes precedence over the WSL kernel's cdc_ether)
+#  - loads rndis_host on every WSL start (modules-load.d)
+#  - udev rule: every new RNDIS interface gets 10.15.19.100/24
+# Usage: sudo ./install.sh      Undo: sudo ./install.sh --remove
 set -euo pipefail
-[ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "Please run with sudo"; exit 1; }
 HERE=$(dirname "$(realpath "$0")")
 KVER=$(uname -r)
 UPD=/lib/modules/$KVER/updates/oriole-rndis
@@ -17,20 +17,20 @@ LOAD=/etc/modules-load.d/oriole-rndis.conf
 if [ "${1:-}" = --remove ]; then
     rm -rf "$UPD" "$HELPER" "$RULE" "$LOAD"
     depmod "$KVER"; udevadm control --reload
-    echo "Entfernt."; exit 0
+    echo "Removed."; exit 0
 fi
 
 KMOD_VER=$(modinfo -F vermagic "$HERE/rndis_host.ko" | awk '{print $1}')
-[ "$KMOD_VER" = "$KVER" ] || { echo "Module sind für $KMOD_VER gebaut, laufender Kernel ist $KVER – Module neu bauen"; exit 1; }
+[ "$KMOD_VER" = "$KVER" ] || { echo "Modules are built for $KMOD_VER, running kernel is $KVER – rebuild the modules"; exit 1; }
 
 mkdir -p "$UPD"
 install -m 644 "$HERE/cdc_ether.ko" "$HERE/rndis_host.ko" "$UPD/"
 depmod "$KVER"
 echo rndis_host > "$LOAD"
 
-# Helfer: richtet jede rndis_host-Schnittstelle ein. Er sucht selbst, weil udev
-# beim RUN noch den alten Kernel-Namen (usb0) liefern kann, die Schnittstelle
-# aber schon enx<mac> heißt.
+# Helper: configures every rndis_host interface. It searches by itself because
+# udev may still pass the old kernel name (usb0) at RUN time while the
+# interface is already called enx<mac>.
 cat > "$HELPER" <<'HELPER_EOF'
 #!/bin/sh
 for n in /sys/class/net/*; do
@@ -46,7 +46,7 @@ chmod 755 "$HELPER"
 echo "ACTION==\"add\", SUBSYSTEM==\"net\", DRIVERS==\"rndis_host\", RUN+=\"$HELPER\"" > "$RULE"
 udevadm control --reload
 
-# Jetzt gleich aktivieren: WSL-eigenes cdc_ether gegen unseres tauschen
+# Activate right away: swap WSL's own cdc_ether for ours
 if ! modinfo -F filename cdc_ether | grep -q oriole-rndis || ! lsmod | grep -q '^rndis_host'; then
     rmmod rndis_host 2>/dev/null || true
     rmmod cdc_ether 2>/dev/null || true
@@ -54,7 +54,7 @@ if ! modinfo -F filename cdc_ether | grep -q oriole-rndis || ! lsmod | grep -q '
 fi
 echo "cdc_ether: $(modinfo -F filename cdc_ether)"
 
-# Schon vorhandene Telefon-Schnittstellen sofort einrichten
+# Configure already present phone interfaces immediately
 "$HELPER"
 ip -br addr | grep -E '^enx|^usb' || true
-ping -c 1 -W 2 10.15.19.82 >/dev/null && echo "Telefon erreichbar: ssh oriole" || echo "Telefon (noch) nicht erreichbar"
+ping -c 1 -W 2 10.15.19.82 >/dev/null && echo "Phone reachable: ssh oriole" || echo "Phone not reachable (yet)"

@@ -3,7 +3,7 @@ oriole:
   PrettyName: Google Pixel 6
   Vendor: Google
   DeviceType: phone
-  # 1080x2400, ~411 ppi. 21 ist der bisherige Halium-Standard und passt laut Test.
+  # 1080x2400, ~411 ppi. 21 is the previous Halium default and fits in testing.
   GridUnit: 21
   SupportedOrientations:
     - Portrait
@@ -12,16 +12,16 @@ oriole:
     - InvertedLandscape
   PrimaryOrientation: Portrait
   OfonoPlugin: binder
-  # Frontkamera-Loch laut Stock-Overlay (config_mainBuiltInDisplayCutout):
-  #   Kreis um (540,64), r=33  ->  x 507..573, y 31..97
-  # Rechteck-Näherung aus dem Overlay: x 492, Breite 118, Höhe 128.
-  # Format: "x y Breite Höhe" in Pixeln; collapsed = eingeklappte Statusleiste.
+  # Front camera hole from the stock overlay (config_mainBuiltInDisplayCutout):
+  #   circle around (540,64), r=33  ->  x 507..573, y 31..97
+  # Rectangle approximation from the overlay: x 492, width 118, height 128.
+  # Format: "x y width height" in pixels; collapsed = collapsed status bar.
   DisplayCutoutsCollapsed: "492 0 118 63"
   DisplayCutoutsExpanded: "492 0 118 128"
-  # Fingerabdrucksensor unter dem Display, Panel-Pixel, aus getSensorProps des
-  # Goodix-HAL (x 540, y 1769, r 113). Zuerst mit HAL-gesteuertem lokalem HBM
-  # (wie Pixel 6a); falls der Pixel-6-HAL das nicht tut: udfpLocalHBM false
-  # (Lomiri dimmt und zeichnet den hellen Kreis).
+  # Under-display fingerprint sensor, panel pixels, from getSensorProps of the
+  # Goodix HAL (x 540, y 1769, r 113). Local HBM is switched outside Lomiri
+  # (libudfps-uiready.so in biometryd), so Lomiri does not dim or draw the
+  # bright spot itself; with udfpLocalHBM false it would.
   udfpLocationX: 540
   udfpLocationY: 1769
   udfpSensorRadius: 113

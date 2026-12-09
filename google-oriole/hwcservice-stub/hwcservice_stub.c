@@ -1,29 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Ersatz für /vendor/lib64/libExynosHWCService.so auf dem Pixel 6 (gs101) unter Halium.
+// Replacement for /vendor/lib64/libExynosHWCService.so on the Pixel 6 (gs101) under Halium.
 //
-// Warum: Das Original erzeugt beim Start des hwcomposer einen Binder-Dienst
-// (ExynosHWCService, Steuer-/Debug-Schnittstelle für Pixel-Werkzeuge). Unter
-// Halium 16 ist dessen Singleton-Zeiger (Singleton<ExynosHWCService>::sInstance,
-// die letzten 8 Byte von .bss) bereits mit String16-Daten überschrieben, wenn
-// exynos_open() ihn abfragt; der hwcomposer stürzt dann mit SIGSEGV in
-// exynos_open+0xdc ab und lomiri-system-compositor bekommt nie einen
-// IComposer-Dienst.
+// Why: when hwcomposer starts, the original creates a binder service
+// (ExynosHWCService, a control/debug interface for Pixel tools). Under
+// Halium 16 its singleton pointer (Singleton<ExynosHWCService>::sInstance,
+// the last 8 bytes of .bss) has already been overwritten with String16 data
+// when exynos_open() queries it; hwcomposer then crashes with SIGSEGV in
+// exynos_open+0xdc and lomiri-system-compositor never gets an IComposer
+// service.
 //
-// hwcomposer.gs101.so benutzt aus der Bibliothek nur:
+// hwcomposer.gs101.so only uses these from the library:
 //   android::ExynosHWCService::getExynosHWCService()
-//     -> danach ein virtueller Aufruf über vtable+0x198 (setExynosHWCCtx)
+//     -> followed by a virtual call through vtable+0x198 (setExynosHWCCtx)
 //   android::ExynosHWCService::setBootFinishedCallback(void (*)(exynos_hwc2_device_t*))
-// Für das Zeichnen wird der Dienst nicht gebraucht; dieser Ersatz liefert ein
-// Dummy-Objekt, dessen virtuelle Methoden nichts tun und 0 zurückgeben.
+// The service is not needed for drawing; this replacement returns a dummy
+// object whose virtual methods do nothing and return 0.
 //
-// Gebaut ohne libc (-nostdlib), damit er in jedem Linker-Namespace lädt.
+// Built without libc (-nostdlib) so that it loads in every linker namespace.
 
 typedef long (*vfn)(void);
 
 static long hwcservice_noop(void) { return 0; }
 
-#define VTABLE_SLOTS 128   /* 0x400 Byte, deutlich mehr als der genutzte Slot 0x198/8 = 51 */
+#define VTABLE_SLOTS 128   /* 0x400 bytes, well above the used slot 0x198/8 = 51 */
 
 static vfn fake_vtable[VTABLE_SLOTS];
 static struct { vfn *vptr; unsigned char pad[0x70]; } fake_service;

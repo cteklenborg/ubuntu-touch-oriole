@@ -1,14 +1,14 @@
 #!/bin/sh
-# Pixel 6: lomiri-location-service holt beim Start (wenige Sekunden nach dem Boot)
-# die Referenzzeit per NTP und gibt sie an den GNSS-Chip weiter. Dann ist meist
-# noch kein Netz da ("Host not found"), und der Dienst versucht es nicht erneut.
-# Ohne Referenzzeit dauert die erste Ortung (ohne A-GPS) deutlich länger.
-# Daher: bei der ersten Verbindung nach dem Start den Dienst einmal neu starten.
+# Pixel 6: at startup (a few seconds after boot) lomiri-location-service fetches
+# the reference time via NTP and passes it to the GNSS chip. Usually there is
+# no network yet at that point ("Host not found"), and the service never retries.
+# Without a reference time the first fix (without A-GPS) takes much longer.
+# So: restart the service once on the first connection after boot.
 [ "$2" = "up" ] || exit 0
 case "$1" in wlan0|rmnet*) ;; *) exit 0 ;; esac
 stamp=/run/oriole-location-time.done
 [ -e "$stamp" ] && exit 0
 touch "$stamp"
 sleep 5
-logger -t oriole-location "Netz da ($1), starte lomiri-location-service neu (Referenzzeit für GNSS)"
+logger -t oriole-location "Network up ($1), restarting lomiri-location-service (reference time for GNSS)"
 systemctl restart lomiri-location-service

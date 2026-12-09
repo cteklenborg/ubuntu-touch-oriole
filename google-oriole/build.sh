@@ -8,13 +8,13 @@ set -xe
 # from umask 077, scp or editors) end up in the rootfs and can lock the phablet
 # user out of system dirs such as /usr/lib/aarch64-linux-gnu. Normalise first:
 # dirs 0755, files 0644, executables 0755 (build tools still set prop.halium 0600).
-# Fingerabdruck: Dateien aus den UBports-MR-Builds (biometryd MR 54, lomiri MR 338,
-# lomiri-settings-components MR 48) für /usr/libexec/local-patches. Versionen und
-# SHA-256 stehen in tools/local-patches-payload.sh; die Binärdateien landen nur im
-# (nicht versionierten) Overlay-Unterordner usr/lib/local-patches/<set>/.
+# Fingerprint: files from the UBports MR builds (biometryd MR 54, lomiri MR 338,
+# lomiri-settings-components MR 48) for /usr/libexec/local-patches. Versions and
+# SHA-256 are in tools/local-patches-payload.sh; the binaries only end up in the
+# (unversioned) overlay subdirectory usr/lib/local-patches/<set>/.
 ./tools/local-patches-payload.sh workdir/downloads/local-patches-debs overlay/system
-# Bluetooth-Headsets: ofonod mit HFP AG auch ohne SIM (patches/ofono), per Docker
-# gegen einen arm64-Sysroot gebaut; landet ebenfalls unter usr/lib/local-patches/.
+# Bluetooth headsets: ofonod with HFP AG even without a SIM (patches/ofono), built
+# with Docker against an arm64 sysroot; also ends up under usr/lib/local-patches/.
 ./tools/ofono-hfp-payload.sh workdir/downloads overlay/system
 
 chmod -R u+rwX,go+rX,go-w overlay ramdisk-overlay ramdisk-recovery-overlay 2>/dev/null || true

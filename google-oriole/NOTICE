@@ -1,14 +1,14 @@
-google-oriole – Ubuntu-Touch-Geräteanpassung für das Google Pixel 6 (oriole)
+google-oriole – Ubuntu Touch device adaptation for the Google Pixel 6 (oriole)
 
-Dieses Verzeichnis ist abgeleitet von google-felix (Pixel-Fold-Port) von Sandro Rei,
-https://github.com/sandrrei/google-felix, lizenziert unter der Apache License 2.0
-(siehe LICENSE). Geändert: Gerätedaten, Hardware-Adressen, Modullisten und
-Bootpartitionen für GS101/oriole; Fold-spezifische Teile entfernt.
+This directory is derived from google-felix (Pixel Fold port) by Sandro Rei,
+https://github.com/sandrrei/google-felix, licensed under the Apache License 2.0
+(see LICENSE). Changed: device data, hardware addresses, module lists and
+boot partitions for GS101/oriole; Fold-specific parts removed.
 
-Fingerabdruck-Einbindung (overlay/system/usr/libexec/local-patches, local-patches.service,
-usr/lib/local-patches/*.manifest, tools/local-patches-payload.sh, udev-Regel) stammt aus
-dem Pixel-6a-Port google-bluejay (frankplus, https://github.com/frankplus/google-bluejay,
-Apache-2.0), dort wiederum aus dem UBports-Port volla-ansuz (Apache-2.0). Die zur
-Laufzeit eingebundenen Dateien kommen aus UBports-Paketen der Merge-Requests
-biometryd MR 54, lomiri MR 338 und lomiri-settings-components MR 48 (GPL/LGPL wie
-die jeweiligen Projekte) und werden beim Bauen heruntergeladen, nicht hier abgelegt.
+The fingerprint integration (overlay/system/usr/libexec/local-patches, local-patches.service,
+usr/lib/local-patches/*.manifest, tools/local-patches-payload.sh, udev rule) comes from
+the Pixel 6a port google-bluejay (frankplus, https://github.com/frankplus/google-bluejay,
+Apache-2.0), which in turn took it from the UBports port volla-ansuz (Apache-2.0). The
+files mounted at runtime come from UBports packages of the merge requests
+biometryd MR 54, lomiri MR 338 and lomiri-settings-components MR 48 (GPL/LGPL like
+the respective projects) and are downloaded during the build, not stored here.

@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# device-hacks for the Pixel 6 (oriole), übernommen vom Pixel Fold (felix) - Halium 16 / Android 16
+# device-hacks for the Pixel 6 (oriole), taken from the Pixel Fold (felix) - Halium 16 / Android 16
 
 # Android 16 ashmem requires /dev/ashmem<boot_id> but kernel only creates /dev/ashmem
 # Create symlink on host and in Android container

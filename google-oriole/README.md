@@ -1,106 +1,106 @@
-# Ubuntu Touch für Google Pixel 6 (oriole)
+# Ubuntu Touch for the Google Pixel 6 (oriole)
 
-Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
-(`oriole`, Google Tensor GS101). Abgeleitet vom Pixel-Fold-Port
-[google-felix](https://github.com/sandrrei/google-felix) (Apache-2.0, siehe `NOTICE`).
+Device adaptation (Halium 16, Ubuntu Touch 24.04-2.x) for the Google Pixel 6
+(`oriole`, Google Tensor GS101). Derived from the Pixel Fold port
+[google-felix](https://github.com/sandrrei/google-felix) (Apache-2.0, see `NOTICE`).
 
-> ⚠️ **Experimentell.** Installation löscht alle Daten. Bootloader und Modem-Firmware
-> werden **nie** angefasst; das Gerät lässt sich jederzeit über den Fastboot-Modus und
-> <https://flash.android.com> auf Android zurücksetzen.
+> ⚠️ **Experimental.** Installing erases all data. The bootloader and modem firmware
+> are **never** touched; the device can always be reset to Android via fastboot mode
+> and <https://flash.android.com>.
 >
-> ⚠️ **Anti-Rollback:** Niemals ältere `bootloader`/`radio`-Images flashen und kein
-> Factory-`flash-all` mit älterer Firmware ausführen.
+> ⚠️ **Anti-rollback:** Never flash older `bootloader`/`radio` images and never run a
+> factory `flash-all` with older firmware.
 
-## Stand
+## Status
 
-| Funktion | Status |
+| Feature | Status |
 |---|---|
-| Boot, Display (1080×2400), Touch, Lomiri | ✅ |
-| WLAN | ✅ (nur `wlan0`; Hotspot noch nicht) |
-| Bluetooth | ✅ Scan, Koppeln, Kopfhörer (A2DP ohne Aussetzer neben WLAN, HFP auch ohne SIM) |
-| Lautsprecher, Mikrofon | ✅ / erkannt |
-| Haupt- und Frontkamera, Fotos | ✅ |
-| Akku-Anzeige | ✅ |
-| GPS | 🟡 Satelliten werden empfangen, Ortung nicht bestätigt (kein A-GPS) |
-| Mobilfunk (Anrufe, SMS, Daten) | 🟡 oFono erkennt beide Modems (HIDL radio@1.x), ohne SIM nicht getestet |
-| Fingerabdruck (unter dem Display) | ✅ Anlernen und Entsperren (Hintergrund und Werkzeuge: `../../ubuntu-touch-fingerprint`) |
-| Hotspot, NFC, UWB | ❌ / offen |
+| Boot, display (1080×2400), touch, Lomiri | ✅ |
+| WLAN | ✅ (`wlan0` only; no hotspot yet) |
+| Bluetooth | ✅ scan, pairing, headphones (A2DP without dropouts next to WLAN, HFP even without a SIM) |
+| Speaker, microphone | ✅ / detected |
+| Rear and front camera, photos | ✅ |
+| Battery indicator | ✅ |
+| GPS | 🟡 satellites are received, a position fix is not confirmed (no A-GPS) |
+| Cellular (calls, SMS, data) | 🟡 oFono detects both modems (HIDL radio@1.x), not tested without a SIM |
+| Fingerprint (under the display) | ✅ enrollment and unlock, including feedback on a rejected finger (background and tools: `../../ubuntu-touch-fingerprint`) |
+| Hotspot, NFC, UWB | ❌ / open |
 
-## Voraussetzungen
+## Requirements
 
-- Pixel 6 mit **Android 16** (getestet: `CP1A.260405.005`, Bootloader `slider-16.4-14548185`)
-- Bootloader entsperrt (*Entwickleroptionen → OEM-Entsperrung*, dann `fastboot flashing unlock`)
+- Pixel 6 with **Android 16** (tested: `CP1A.260405.005`, bootloader `slider-16.4-14548185`)
+- Unlocked bootloader (*Developer options → OEM unlocking*, then `fastboot flashing unlock`)
 - `fastboot` (Android platform-tools)
 
-## Bauen
+## Building
 
 ```sh
-./build.sh -b workdir                                     # Kernel, Boot-Images, device_oriole.tar.xz
-./build/prepare-fake-ota.sh out/device_oriole.tar.xz ota  # lädt rootfs + Halium
-./build/system-image-from-ota.sh ota/ubuntu_command out   # braucht sudo
+./build.sh -b workdir                                     # kernel, boot images, device_oriole.tar.xz
+./build/prepare-fake-ota.sh out/device_oriole.tar.xz ota  # downloads rootfs + Halium
+./build/system-image-from-ota.sh ota/ubuntu_command out   # needs sudo
 ```
 
-Ergebnis in `out/`: `boot.img`, `vendor_boot.img`, `dtbo.img`, `rootfs.img`.
+Result in `out/`: `boot.img`, `vendor_boot.img`, `dtbo.img`, `rootfs.img`.
 
-## Installieren
+## Installing
 
-Telefon im Bootloader (aus, dann **Power + Leiser**):
+Phone in the bootloader (off, then **Power + Volume down**):
 
 ```sh
-./flash.sh -n    # Probelauf, schreibt nichts
-./flash.sh       # Neuinstallation: löscht userdata
-./flash.sh -k    # Update eines laufenden Systems, Daten bleiben
+./flash.sh -n    # dry run, writes nothing
+./flash.sh       # fresh install: erases userdata
+./flash.sh -k    # update a running system, data is kept
 ```
 
-Ablauf: Bootloader → `boot`, `vendor_boot`, `dtbo`; fastbootd → `product`/`system_ext`
-löschen, `system` auf 4,5 GB vergrößern und `rootfs.img` flashen; Bootloader →
-`userdata`/`metadata` löschen (außer bei `-k`).
+Sequence: bootloader → `boot`, `vendor_boot`, `dtbo`; fastbootd → delete
+`product`/`system_ext`, grow `system` to 4.5 GB and flash `rootfs.img`; bootloader →
+erase `userdata`/`metadata` (except with `-k`).
 
-Beim ersten Start formatiert das initrd `userdata`, danach startet der
-Einrichtungsassistent.
+On the first boot the initrd formats `userdata`, then the setup wizard starts.
 
-## Fingerabdruck – wie es funktioniert
+## Fingerprint – how it works
 
-Der Goodix-UDFPS-Sensor braucht unter Halium vier Ergänzungen:
+Under Halium the Goodix UDFPS sensor needs these additions:
 
-| Teil | Datei | Grund |
+| Part | File | Reason |
 |---|---|---|
-| biometryd MR 54 + Lomiri/Settings-UDFPS-MRs | `usr/lib/local-patches/` | AIDL-Fingerprint-HAL, Sensor-Markierung und Fortschrittsanzeige |
-| Shared-Secret-Aushandlung | `oriole-sharedsecret.service` | ersetzt keystore2; sonst HMAC-Fehler beim Anlernen |
-| `libudfps-uiready.so` (LD_PRELOAD in biometryd) | `biometryd.service.d/oriole-udfps.conf` | schaltet lokales HBM und sendet `onUiReady` wie SystemUI; schickt Finger auf/ab als `onPointer…WithContext` (sonst bricht der HAL still mit „Finger is already lifted“ ab) und meldet den Finger nach einem Neustart der Erkennung erneut |
-| 90 Hz + storageproxyd erst bei post-fs-data | `halium-overlay/vendor/etc/init/…gadget-service.rc` | LHBM nur bei 90 Hz; früher Start von storageproxyd führt zu Trusty-Panic beim Speichern |
+| biometryd MR 54 + Lomiri/Settings UDFPS MRs | `usr/lib/local-patches/` | AIDL fingerprint HAL, sensor marker and progress display |
+| Lomiri fixes on top of MR 338 | `patches/lomiri/` | clean sensor icon (no pixel garbage), "Try again" visible while charging |
+| Shared secret negotiation | `oriole-sharedsecret.service` | replaces keystore2; otherwise HMAC errors during enrollment |
+| `libudfps-uiready.so` (LD_PRELOAD in biometryd) | `biometryd.service.d/oriole-udfps.conf` | switches local HBM and sends `onUiReady` like SystemUI; sends finger down/up as `onPointer…WithContext` (otherwise the HAL silently aborts with "Finger is already lifted") and reports the finger again when recognition restarts |
+| 90 Hz + storageproxyd only at post-fs-data | `halium-overlay/vendor/etc/init/…gadget-service.rc` | LHBM only works at 90 Hz; an early storageproxyd start leads to a Trusty panic when saving |
 
-Quellen der beiden Hilfsprogramme: Projekt `ubuntu-touch-fingerprint`.
+Sources of the two helper programs: project `ubuntu-touch-fingerprint`.
 
-## Bluetooth-Kopfhörer – was angepasst ist
+## Bluetooth headphones – what is adapted
 
-Getestet mit Pixel Buds Pro 2.
+Tested with Pixel Buds Pro 2.
 
-| Problem | Ursache | Lösung |
+| Problem | Cause | Solution |
 |---|---|---|
-| Ton setzt aus, solange WLAN (2,4 GHz) aktiv ist | Android schickt beim A2DP-Start den Broadcom-Befehl `HCI_BRCM_SET_ACL_PRIORITY` (0xFC57), BlueZ nicht; ohne ihn verliert die Audio-Verbindung gegen WLAN | `oriole-brcm-a2dp-priority.service` (`usr/libexec/oriole/brcm-a2dp-priority.py`): sendet den Befehl genau einmal je Verbindung, nur bei Broadcom-Controllern |
-| Kopfhörer trennen sich ein paar Sekunden nach dem automatischen Verbinden | oFono bietet HFP (Freisprechen) nur bei bereiter SIM an | `patches/ofono/` – HFP AG, sobald ein anrufbares Modem da ist; `tools/ofono-hfp-payload.sh` baut `ofonod`, `local-patches` bindet es nur über die passende Stock-Datei |
-| Nach dem automatischen Verbinden läuft der Ton über den Lautsprecher | Kopfhörer und BlueZ richten A2DP gleichzeitig ein; der Kopfhörer schließt A2DP danach wieder, PulseAudio bleibt auf „off“ | Benutzerdienst `oriole-a2dp-keeper.service`: verbindet A2DP vom Telefon aus neu und stellt die Karte auf `a2dp_sink` (höchstens 3 Versuche je Verbindung) |
+| Audio drops out while WLAN (2.4 GHz) is active | Android sends the Broadcom command `HCI_BRCM_SET_ACL_PRIORITY` (0xFC57) when A2DP starts, BlueZ does not; without it the audio link loses against WLAN | `oriole-brcm-a2dp-priority.service` (`usr/libexec/oriole/brcm-a2dp-priority.py`): sends the command exactly once per connection, only on Broadcom controllers |
+| Headphones disconnect a few seconds after auto-connecting | oFono offers HFP (hands-free) only with a ready SIM | `patches/ofono/` – HFP AG as soon as a voice-capable modem exists; `tools/ofono-hfp-payload.sh` builds `ofonod`, `local-patches` binds it only over the matching stock file |
+| After auto-connecting, audio plays through the speaker | Headphones and BlueZ set up A2DP at the same time; the headphones close A2DP again, PulseAudio stays on "off" | User service `oriole-a2dp-keeper.service`: reconnects A2DP from the phone and switches the card to `a2dp_sink` (at most 3 attempts per connection) |
 
-Offen: Das Bluetooth-Menü oben zeigt verbundene Geräte nicht an – das ist so in `ayatana-indicator-bluetooth` (Telefon-Profil ohne Geräteliste) und betrifft alle UT-Geräte.
+Open: the Bluetooth menu at the top does not list connected devices – that is how `ayatana-indicator-bluetooth` works (phone profile without a device list) and affects all UT devices.
 
-## Zugriff per USB
+## Access over USB
 
-usb-moded stellt RNDIS bereit: Telefon `10.15.19.82`, SSH auf **Port 8022**
-(nur mit Schlüssel in `~phablet/.ssh/authorized_keys`).
+usb-moded provides RNDIS: phone `10.15.19.82`, SSH on **port 8022**
+(key only, in `~phablet/.ssh/authorized_keys`).
 
-## Was die Anpassung macht (Überblick)
+## What the adaptation does (overview)
 
-| Bereich | Wo | Warum |
+| Area | Where | Why |
 |---|---|---|
-| Kernel | `deviceinfo`, `kernel/` | UBports gs-6.1-Kernel mit `gs101`/`raviole`-Konfiguration |
-| Startmodule | `vendor-ramdisk-overlay/lib/modules/modules.load` | Reihenfolge wie Stock-`vendor_boot` (Pixel 6 hat kein `vendor_kernel_boot`) |
-| Grafik | `overlay/.../device-hacks`, `lsc-wrapper.d`, `halium-overlay` | Vendor-libc++ für Mali, `vndservicemanager` für Halium, Ersatz für `libExynosHWCService` (`hwcservice-stub/`) |
-| Audio | `halium-overlay/.../audio_policy_configuration.xml`, Kopfhörerbuchse | pulseaudio-modules-droid |
-| WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | Modulreihenfolge (Netlink 31), nur `wlan0`, `bcmbtlinux`; Kopfhörer siehe oben |
-| Mobilfunk | `etc/ofono/binder.d/oriole.conf`, `oriole.yaml` (`OfonoPlugin: binder`) | HIDL-Radio über `/dev/hwbinder`, Slots `/ril_0`, `/ril_1` |
-| Kamera | `device-hacks` | `ro.product.product.*` für JPEG/EXIF der Frontkamera |
-| GPS | NetworkManager-Dispatcher | Referenzzeit nach erster Netzverbindung |
-| Debug | `ramdisk-overlay/scripts/halium` | Kernel-Log jedes Starts nach `userdata/bootlogs/` (abschalten: `touch /userdata/.no-bootlog`) |
+| Kernel | `deviceinfo`, `kernel/` | UBports gs-6.1 kernel with `gs101`/`raviole` configuration |
+| Boot modules | `vendor-ramdisk-overlay/lib/modules/modules.load` | order as in the stock `vendor_boot` (the Pixel 6 has no `vendor_kernel_boot`) |
+| Graphics | `overlay/.../device-hacks`, `lsc-wrapper.d`, `halium-overlay` | vendor libc++ for Mali, `vndservicemanager` for Halium, replacement for `libExynosHWCService` (`hwcservice-stub/`) |
+| Audio | `halium-overlay/.../audio_policy_configuration.xml`, headset jack | pulseaudio-modules-droid |
+| WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | module order (netlink 31), `wlan0` only, `bcmbtlinux`; headphones see above |
+| Cellular | `etc/ofono/binder.d/oriole.conf`, `oriole.yaml` (`OfonoPlugin: binder`) | HIDL radio via `/dev/hwbinder`, slots `/ril_0`, `/ril_1` |
+| Camera | `device-hacks` | `ro.product.product.*` for JPEG/EXIF of the front camera |
+| GPS | NetworkManager dispatcher | reference time after the first network connection |
+| Debug | `ramdisk-overlay/scripts/halium` | kernel log of every boot to `userdata/bootlogs/` (turn off: `touch /userdata/.no-bootlog`) |
 
-Herkunft der ersetzten Android-Dateien: `overlay/system/usr/share/halium-overlay/README.md`.
+Origin of the replaced Android files: `overlay/system/usr/share/halium-overlay/README.md`.

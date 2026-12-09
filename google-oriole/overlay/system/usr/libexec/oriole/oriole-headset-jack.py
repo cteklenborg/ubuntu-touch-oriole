@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# oriole (übernommen von felix): virtual headset-jack switch for pulseaudio-modules-droid.
+# oriole (taken from felix): virtual headset-jack switch for pulseaudio-modules-droid.
 # The Pixel 6 has no 3.5 mm jack, so no input device reports
 # SW_HEADPHONE_INSERT. module-droid-card then fails jack detection and
 # aborts (bug in pa_droid_extevdev_free). This creates a uinput device

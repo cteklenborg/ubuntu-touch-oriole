@@ -559,10 +559,10 @@ mountroot() {
 	[ `blkid $path -o value -s TYPE` = "ext4" ] && OPTIONS="data=journal,"
 	mount -o discard,$OPTIONS $path /tmpmnt
 
-	# oriole-Port-Debugging: das Kernel-Log jedes Starts auf userdata mitschreiben.
-	# Der Leser behält seinen Dateideskriptor über mount --move und switch_root
-	# hinweg, das Log läuft also bis zum nächsten Neustart weiter. Die letzten 8
-	# Starts bleiben erhalten. Abschalten: touch /userdata/.no-bootlog
+	# oriole port debugging: record the kernel log of every boot on userdata.
+	# The reader keeps its file descriptor across mount --move and switch_root,
+	# so the log keeps running until the next reboot. The last 8 boots are
+	# kept. To turn it off: touch /userdata/.no-bootlog
 	if [ ! -e /tmpmnt/.no-bootlog ]; then
 		mkdir -p /tmpmnt/bootlogs
 		bootlog_n=$(( $(cat /tmpmnt/bootlogs/counter 2>/dev/null || echo 0) + 1 ))

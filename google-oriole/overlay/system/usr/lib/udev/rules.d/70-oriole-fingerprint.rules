@@ -1,4 +1,4 @@
-# Pixel 6 (wie google-bluejay): The Goodix fingerprint HAL runs as Android "system" (uid 1000) and opens
+# Pixel 6 (like google-bluejay): The Goodix fingerprint HAL runs as Android "system" (uid 1000) and opens
 # these nodes. fingerprint-goodix.rc chowns them on early-boot, but host udev
 # resets nodes without a rule to root 0600, so give them their owner here.
 KERNEL=="goodix_fp", OWNER="1000", GROUP="1000", MODE="0600"

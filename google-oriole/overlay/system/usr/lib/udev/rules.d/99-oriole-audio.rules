@@ -1,3 +1,3 @@
-# oriole (wie felix): let PulseAudio (user phablet, group android_input) read the virtual headset jack,
+# oriole (like felix): let PulseAudio (user phablet, group android_input) read the virtual headset jack,
 # and keep it away from libinput (lomiri-system-compositor reads every input device)
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="oriole-headset-jack", GROUP="android_input", MODE="0660", ENV{LIBINPUT_IGNORE_DEVICE}="1"

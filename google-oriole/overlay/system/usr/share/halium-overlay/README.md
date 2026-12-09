@@ -1,14 +1,14 @@
-# Halium-Overlay für das Pixel 6 (oriole)
+# Halium overlay for the Pixel 6 (oriole)
 
-Dateien hier werden beim Start von `mount-halium-overlay` per Bind-Mount über die
-gleichnamigen Dateien unter `/android/` gelegt (nur Ersetzen, kein Hinzufügen).
-Rechte: `.rc`-Dateien dürfen nicht gruppen-/weltbeschreibbar sein, sonst ignoriert
-Android-init sie ("Skipping insecure file").
+At boot, `mount-halium-overlay` bind-mounts the files here over the files of the
+same name under `/android/` (replace only, nothing can be added).
+Permissions: `.rc` files must not be group/world writable, otherwise Android
+init ignores them ("Skipping insecure file").
 
-| Datei | Herkunft | Zweck |
+| File | Origin | Purpose |
 |---|---|---|
-| `vendor/bin/vndservicemanager` | UBports Pixel-9-Port (google-zumapro), über google-felix; AOSP servicemanager, Apache-2.0 | Halium-taugliche Variante: kein Abbruch, wenn Binder keinen SELinux-Kontext des Aufrufers liefert (`Did not get context from PID …`) |
-| `vendor/etc/init/vndservicemanager.rc` | Stock-rc + `LD_PRELOAD libselinux_stubs.so` | ohne die Stubs Abbruch bei `selinux_status_open()` |
-| `vendor/etc/init/android.hardware.usb.gadget-service.rc` | Stock-rc, Dienst deaktiviert; zusätzlich `on init` → `vendor.display.preferred_mode=1080x2400@90` und `override` für `storageproxyd` (`disabled`) | USB-Gadget gehört usb-moded; 90 Hz nötig für lokales HBM (Fingerabdruck); storageproxyd nur einmal bei post-fs-data starten, sonst Trusty-Panic beim Speichern der Fingerabdruck-Vorlage |
-| `vendor/lib64/libExynosHWCService.so` | eigener Code, `hwcservice-stub/` | hwcomposer stürzt sonst in `exynos_open()` über einen kaputten Singleton-Zeiger ab |
-| `vendor/etc/audio_policy_configuration.xml` | Stock + Anpassungen wie im Pixel-Fold-Port | PCM_16_BIT-Profil für primary output/deep buffer, SPATIALIZER→DIRECT, BLE-Ports/Routen entfernt, Bluetooth-Audio-Include aus (pulseaudio-modules-droid API 30) |
+| `vendor/bin/vndservicemanager` | UBports Pixel 9 port (google-zumapro), via google-felix; AOSP servicemanager, Apache-2.0 | Halium-capable variant: does not abort when binder delivers no SELinux context of the caller (`Did not get context from PID …`) |
+| `vendor/etc/init/vndservicemanager.rc` | stock rc + `LD_PRELOAD libselinux_stubs.so` | without the stubs it aborts in `selinux_status_open()` |
+| `vendor/etc/init/android.hardware.usb.gadget-service.rc` | stock rc with the service disabled; additionally `on init` → `vendor.display.preferred_mode=1080x2400@90` and an `override` for `storageproxyd` (`disabled`) | the USB gadget belongs to usb-moded; 90 Hz is needed for local HBM (fingerprint); start storageproxyd only once at post-fs-data, otherwise Trusty panics when the fingerprint template is saved |
+| `vendor/lib64/libExynosHWCService.so` | own code, `hwcservice-stub/` | otherwise hwcomposer crashes in `exynos_open()` through a broken singleton pointer |
+| `vendor/etc/audio_policy_configuration.xml` | stock + changes as in the Pixel Fold port | PCM_16_BIT profile for primary output/deep buffer, SPATIALIZER→DIRECT, BLE ports/routes removed, Bluetooth audio include off (pulseaudio-modules-droid API 30) |
