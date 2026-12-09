@@ -29,4 +29,9 @@ export KCPPFLAGS="-ffile-prefix-map=$PWD/="
 K=workdir/downloads/private/google-modules/wlan/bcm4389/Kbuild
 [ -f "$K" ] && sed -i 's|-DDHD_COMPILED=\\"$(BCMDHD_ROOT)\\"|-DDHD_COMPILED=\\"bcmdhd4389\\"|' "$K"
 
+# modules_install leaves build/source links in the module dir that point to
+# the build machine; they are dead on the phone. Keep them out of the device
+# tarball (GNU tar reads TAR_OPTIONS).
+export TAR_OPTIONS="--exclude=system/usr/lib/modules/*/build --exclude=system/usr/lib/modules/*/source"
+
 ./build/build.sh "$@"
