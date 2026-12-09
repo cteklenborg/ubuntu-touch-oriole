@@ -4,6 +4,7 @@
 #    /lib/modules/<kernel>/updates/ (takes precedence over the WSL kernel's cdc_ether)
 #  - loads rndis_host on every WSL start (modules-load.d)
 #  - udev rule: every new RNDIS interface gets 10.15.19.100/24
+# Build the modules first: ./build.sh
 # Usage: sudo ./install.sh      Undo: sudo ./install.sh --remove
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Please run with sudo"; exit 1; }

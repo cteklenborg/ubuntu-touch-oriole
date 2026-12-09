@@ -18,6 +18,7 @@ which already contain `google/gs101` and `google/raviole`.
 | `reference/` | cloned templates (felix), not versioned                       |
 | `google-oriole/` | device repo (deviceinfo, kernel config, overlays) – see its README for the current feature status |
 | `sources/`   | kernel sources and build tools, not versioned (`sources/fetch.sh`) |
+| `tools/wsl-rndis/` | only for developing under Windows/WSL2: builds and installs the RNDIS driver WSL2 lacks, so the phone's USB network (SSH) works (`./build.sh`, then `sudo ./install.sh`) |
 
 ## Progress
 

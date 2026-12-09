@@ -12,3 +12,4 @@
 /.phablet-password
 /google-oriole/overlay/system/usr/lib/local-patches/*/
 __pycache__/
+/tools/wsl-rndis/*.ko
