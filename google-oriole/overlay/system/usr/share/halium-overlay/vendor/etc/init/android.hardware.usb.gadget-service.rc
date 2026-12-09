@@ -40,3 +40,16 @@ service storageproxyd /vendor/bin/storageproxyd -d /dev/trusty-ipc-dev0 -r /dev/
     user system
     group system
     disabled
+
+# Halium: finish vold's userdata checkpoint at post-fs-data. storageproxyd
+# drops every write to Trusty secure storage ("Checkpoint in progress,
+# dropping write") until vold reports CHECKPOINTING_COMPLETE. On Android,
+# system_server sends commitChanges after boot; Halium has no system_server.
+# After a fresh flash the slot is not yet marked successful, so vold stays in
+# the checkpointing state forever and the fingerprint template cannot be
+# saved at the end of enrollment. needsCheckpoint makes vold decide, and
+# commitChanges marks the slot as booted successfully (as Android does) and
+# notifies storageproxyd. Ubuntu Touch does not use Android's A/B rollback.
+on post-fs-data
+    exec - system system -- /system/bin/vdc checkpoint needsCheckpoint
+    exec - system system -- /system/bin/vdc checkpoint commitChanges
