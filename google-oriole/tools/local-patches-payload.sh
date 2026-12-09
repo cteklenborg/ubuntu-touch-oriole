@@ -49,6 +49,10 @@ dpkg --fsys-tarfile "$lomiri" | tar -C "$L/lomiri" --strip-components=4 -xf - \
 	./usr/share/lomiri/Greeter/CoverPage.qml ./usr/share/lomiri/Greeter/Greeter.qml \
 	./usr/share/lomiri/Greeter/GreeterView.qml ./usr/share/lomiri/Greeter/graphics/fingerprint.svg \
 	./usr/share/lomiri/Greeter/UDFPSensorIcon.qml ./usr/share/lomiri/Shell.qml
+# Port fixes on top of MR 338 (icon artefacts, error hint while charging)
+for p in "$(dirname "$0")"/../patches/lomiri/*.patch; do
+	patch -s -d "$L/lomiri" -p1 < "$p"
+done
 dpkg --fsys-tarfile "$libbio" | tar -C "$L/biometryd" --strip-components=4 -xf - \
 	./usr/lib/aarch64-linux-gnu/libbiometry.so.2.0.0
 dpkg --fsys-tarfile "$biobin" | tar -C "$L/biometryd" --strip-components=3 -xf - \

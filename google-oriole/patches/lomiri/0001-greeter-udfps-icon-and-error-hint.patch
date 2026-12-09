@@ -1,0 +1,110 @@
+Greeter: clean UDFPS icon and visible fingerprint errors (on top of lomiri MR 338)
+
+- UDFPSensorIcon: the ColorOverlay was a child of its own source image, so
+  the effect rendered into itself and left random pixels around the icon,
+  different after every screen-on. Make it a sibling and hide the source.
+- CoverPage: the error hint ("Try again" after a rejected finger) shares its
+  place with the charging hint and was hidden while charging. Hide the
+  charging hint while an error message is shown.
+
+--- a/Greeter/UDFPSensorIcon.qml
++++ b/Greeter/UDFPSensorIcon.qml
+@@ -66,51 +66,55 @@
+     width: deviceConfig.sensorRadius * 2
+     height: width
+ 
++    /* The overlay must not be a child of its own source: that renders the
++       effect into itself and leaves random pixels around the icon. */
+     Image {
+         id: fpimage
+         source: "graphics/fingerprint.svg"
+         width: parent.width
+         height: parent.height
++        sourceSize: Qt.size(width, height)
+         anchors.centerIn: parent
+         fillMode: Image.PreserveAspectFit
++        visible: false
++    }
+ 
+-        ColorOverlay {
+-            anchors.fill: fpimage
+-            source: fpimage
+-            color: "white"
+-        }
++    ColorOverlay {
++        anchors.fill: fpimage
++        source: fpimage
++        color: "white"
++    }
+ 
+-        MouseArea {
+-            anchors.fill: parent
+-            onPressed: {
+-                if (!udfpsensor.visible || !udfpsensor.shellRoot || !udfpsensor.biometryd) {
+-                    return;
+-                }
++    MouseArea {
++        anchors.fill: parent
++        onPressed: {
++            if (!udfpsensor.visible || !udfpsensor.shellRoot || !udfpsensor.biometryd) {
++                return;
++            }
+ 
+-                var absoluteX = mouseX + udfpsensor.x;
+-                var absoluteY = mouseY + udfpsensor.y;
+-                var minor = udfpsensor.width / 2;
+-                var major = minor;
+-
+-                if (Biometryd.available && Biometryd.defaultDevice) {
+-                    try {
+-                        udfpsensor.fingerDown = true;
+-                        udfpsensor.shellRoot.enableUDFPSDimmer(true);
+-                        Biometryd.defaultDevice.sendFingerDown(absoluteX, absoluteY, minor, major);
+-                        udfpsensor.biometryd.startOperation();
+-                    } catch (e) {
+-                        console.warn("Failed to call Biometryd.sendFingerDown:", e);
+-                    }
++            var absoluteX = mouseX + udfpsensor.x;
++            var absoluteY = mouseY + udfpsensor.y;
++            var minor = udfpsensor.width / 2;
++            var major = minor;
++
++            if (Biometryd.available && Biometryd.defaultDevice) {
++                try {
++                    udfpsensor.fingerDown = true;
++                    udfpsensor.shellRoot.enableUDFPSDimmer(true);
++                    Biometryd.defaultDevice.sendFingerDown(absoluteX, absoluteY, minor, major);
++                    udfpsensor.biometryd.startOperation();
++                } catch (e) {
++                    console.warn("Failed to call Biometryd.sendFingerDown:", e);
+                 }
+             }
+-            onReleased: {
+-                udfpsensor.fingerUp();
++        }
++        onReleased: {
++            udfpsensor.fingerUp();
+ 
+-                if (udfpsensor.visible && udfpsensor.biometryd) {
+-                    udfpsensor.biometryd.cancelOperation();
+-                }
++            if (udfpsensor.visible && udfpsensor.biometryd) {
++                udfpsensor.biometryd.cancelOperation();
+             }
+-            onCanceled: udfpsensor.fingerUp()
+         }
++        onCanceled: udfpsensor.fingerUp()
+     }
+ }
+--- a/Greeter/CoverPage.qml
++++ b/Greeter/CoverPage.qml
+@@ -186,7 +186,9 @@
+         }
+         color: "white"
+         font.weight: Font.Light
++        // Make room for error messages (e.g. a rejected fingerprint).
+         visible: gsettings.showChargingInformationWhileLocked && (BatteryMonitor.charging || BatteryMonitor.fullyCharged)
++                 && d.errorMessage === ""
+     }
+ 
+     UDFPSensorIcon {

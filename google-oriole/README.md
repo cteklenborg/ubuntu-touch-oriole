@@ -67,7 +67,7 @@ Der Goodix-UDFPS-Sensor braucht unter Halium vier Ergänzungen:
 |---|---|---|
 | biometryd MR 54 + Lomiri/Settings-UDFPS-MRs | `usr/lib/local-patches/` | AIDL-Fingerprint-HAL, Sensor-Markierung und Fortschrittsanzeige |
 | Shared-Secret-Aushandlung | `oriole-sharedsecret.service` | ersetzt keystore2; sonst HMAC-Fehler beim Anlernen |
-| `libudfps-uiready.so` (LD_PRELOAD in biometryd) | `biometryd.service.d/oriole-udfps.conf` | schaltet lokales HBM und sendet `onUiReady`, wie SystemUI |
+| `libudfps-uiready.so` (LD_PRELOAD in biometryd) | `biometryd.service.d/oriole-udfps.conf` | schaltet lokales HBM und sendet `onUiReady` wie SystemUI; schickt Finger auf/ab als `onPointer…WithContext` (sonst bricht der HAL still mit „Finger is already lifted“ ab) und meldet den Finger nach einem Neustart der Erkennung erneut |
 | 90 Hz + storageproxyd erst bei post-fs-data | `halium-overlay/vendor/etc/init/…gadget-service.rc` | LHBM nur bei 90 Hz; früher Start von storageproxyd führt zu Trusty-Panic beim Speichern |
 
 Quellen der beiden Hilfsprogramme: Projekt `ubuntu-touch-fingerprint`.
