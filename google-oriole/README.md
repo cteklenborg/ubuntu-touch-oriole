@@ -101,6 +101,6 @@ usb-moded provides RNDIS: phone `10.15.19.82`, SSH on **port 8022**
 | Cellular | `etc/ofono/binder.d/oriole.conf`, `oriole.yaml` (`OfonoPlugin: binder`) | HIDL radio via `/dev/hwbinder`, slots `/ril_0`, `/ril_1` |
 | Camera | `device-hacks` | `ro.product.product.*` for JPEG/EXIF of the front camera |
 | GPS | NetworkManager dispatcher | reference time after the first network connection |
-| Debug | `ramdisk-overlay/scripts/halium` | kernel log of every boot to `userdata/bootlogs/` (turn off: `touch /userdata/.no-bootlog`) |
+| Debug | `ramdisk-overlay/scripts/halium` | optional: kernel log of every boot to `userdata/bootlogs/` (turn on: `sudo touch /userdata/.bootlog`, off by default) |
 
 Origin of the replaced Android files: `overlay/system/usr/share/halium-overlay/README.md`.

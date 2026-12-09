@@ -559,11 +559,11 @@ mountroot() {
 	[ `blkid $path -o value -s TYPE` = "ext4" ] && OPTIONS="data=journal,"
 	mount -o discard,$OPTIONS $path /tmpmnt
 
-	# oriole port debugging: record the kernel log of every boot on userdata.
-	# The reader keeps its file descriptor across mount --move and switch_root,
-	# so the log keeps running until the next reboot. The last 8 boots are
-	# kept. To turn it off: touch /userdata/.no-bootlog
-	if [ ! -e /tmpmnt/.no-bootlog ]; then
+	# oriole port debugging (off by default): record the kernel log of every
+	# boot on userdata. The reader keeps its file descriptor across mount --move
+	# and switch_root, so the log keeps running until the next reboot. The last
+	# 8 boots are kept. To turn it on: touch /userdata/.bootlog
+	if [ -e /tmpmnt/.bootlog ]; then
 		mkdir -p /tmpmnt/bootlogs
 		bootlog_n=$(( $(cat /tmpmnt/bootlogs/counter 2>/dev/null || echo 0) + 1 ))
 		echo $bootlog_n > /tmpmnt/bootlogs/counter
