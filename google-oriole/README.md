@@ -23,7 +23,7 @@ Device adaptation (Halium 16, Ubuntu Touch 24.04-2.x) for the Google Pixel 6
 | Battery indicator | ✅ |
 | GPS | 🟡 satellites are received, a position fix is not confirmed (no A-GPS) |
 | Cellular (calls, SMS, data) | 🟡 oFono detects both modems (HIDL radio@1.x), not tested without a SIM |
-| Fingerprint (under the display) | ✅ enrollment and unlock, including feedback on a rejected finger (background and tools: `../../ubuntu-touch-fingerprint`) |
+| Fingerprint (under the display) | ✅ enrollment and unlock, including feedback on a rejected finger (background and tools: [ubuntu-touch-fingerprint](https://github.com/cteklenborg/ubuntu-touch-fingerprint)) |
 | Hotspot, NFC, UWB | ❌ / open |
 
 ## Requirements
