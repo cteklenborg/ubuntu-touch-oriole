@@ -3,6 +3,8 @@
 Community port of Ubuntu Touch 24.04 (Halium 16) to the Google Pixel 6
 (codename `oriole`, SoC Google Tensor GS101).
 
+**Want to install it?** See [google-oriole/INSTALL.md](google-oriole/INSTALL.md).
+
 The template is the Pixel Fold port (felix, GS201) by sandrrei:
 <https://github.com/sandrrei/google-felix>. The kernel base is UBports' gs-6.1 repos,
 which already contain `google/gs101` and `google/raviole`.

@@ -19,4 +19,14 @@ set -xe
 
 chmod -R u+rwX,go+rX,go-w overlay ramdisk-overlay ramdisk-recovery-overlay 2>/dev/null || true
 
+# Reproducible, anonymous kernel build: no build user/host in the version
+# string (uname -v) and no absolute build paths in the modules (__FILE__).
+export KBUILD_BUILD_USER=ubports KBUILD_BUILD_HOST=ubports
+export KCPPFLAGS="-ffile-prefix-map=$PWD/="
+# The Broadcom WLAN driver bakes its absolute source path into a version
+# string (DHD_COMPILED); replace it with a neutral name. Applies from the
+# second build on (the source is cloned by the first one).
+K=workdir/downloads/private/google-modules/wlan/bcm4389/Kbuild
+[ -f "$K" ] && sed -i 's|-DDHD_COMPILED=\\"$(BCMDHD_ROOT)\\"|-DDHD_COMPILED=\\"bcmdhd4389\\"|' "$K"
+
 ./build/build.sh "$@"

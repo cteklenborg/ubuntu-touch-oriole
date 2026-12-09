@@ -41,8 +41,12 @@ Device adaptation (Halium 16, Ubuntu Touch 24.04-2.x) for the Google Pixel 6
 ```
 
 Result in `out/`: `boot.img`, `vendor_boot.img`, `dtbo.img`, `rootfs.img`.
+For a release: `tools/make-release.sh <version>` packs them (with `rootfs.img.xz` and `SHA256SUMS`) into `release/<version>/`.
 
 ## Installing
+
+**Prebuilt images and a step-by-step guide for users: [INSTALL.md](INSTALL.md).**
+The following is for your own builds.
 
 Phone in the bootloader (off, then **Power + Volume down**):
 
