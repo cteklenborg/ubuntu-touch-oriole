@@ -12,3 +12,29 @@ Apache-2.0), which in turn took it from the UBports port volla-ansuz (Apache-2.0
 files mounted at runtime come from UBports packages of the merge requests
 biometryd MR 54, lomiri MR 338 and lomiri-settings-components MR 48 (GPL/LGPL like
 the respective projects) and are downloaded during the build, not stored here.
+
+Files in this repository that are not under Apache-2.0
+------------------------------------------------------
+
+- ramdisk-recovery-overlay/system/bin/busybox: BusyBox 1.36.1, GPL-2.0, unchanged
+  binary from the Ubuntu package busybox-static 1:1.36.1-6ubuntu3 (taken over
+  from google-felix). Source: https://launchpad.net/ubuntu/+source/busybox
+- kernel/patches/*.patch: changes to the Linux kernel, GPL-2.0 like the kernel
+  (kept for reference; already contained in the UBports kernel branch).
+- patches/ofono/*.patch: changes to oFono, GPL-2.0 like oFono.
+- patches/lomiri/*.patch: changes to Lomiri, GPL-3.0 like Lomiri.
+- overlay/system/usr/share/halium-overlay/vendor/: modified Android vendor
+  configuration (rc files, audio_policy_configuration.xml), Copyright The Android
+  Open Source Project / Google, Apache-2.0. vndservicemanager is an AOSP
+  servicemanager build (Apache-2.0), see that directory's README.
+
+Release images
+--------------
+
+The release images additionally contain software under other licenses, among
+them the Linux kernel and its modules (GPL-2.0), oFono (GPL-2.0), Lomiri and
+biometryd builds of UBports merge requests (GPL-3.0/LGPL-3.0) and the Ubuntu
+Touch root file system (various licenses, sources at UBports and Ubuntu).
+Each release ships a SOURCES.txt that names the exact source repositories and
+commits the images were built from; together with this repository (at the
+release tag) they are the complete corresponding source.
