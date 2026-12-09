@@ -14,6 +14,15 @@ service vendor.usb-gadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service
 on init
     setprop vendor.display.preferred_mode 1080x2400@90
 
+# Halium: local HBM (the bright spot under the finger) is switched by
+# libudfps-uiready.so in biometryd, together with onUiReady. The vendor
+# build.prop enables lhbm_controlled_in_hal_supported, which makes the Goodix
+# HAL drive LHBM itself as well; on the Pixel 6 under Halium that gave pixel
+# errors around the sensor. early-boot runs after the persistent properties
+# are loaded and before the fingerprint HAL (class late_start) starts.
+on early-boot
+    setprop persist.vendor.udfps.lhbm_controlled_in_hal_supported false
+
 # Halium: start storageproxyd only at post-fs-data (as on Android).
 # On Android /data is not yet available at the early start (class early_hal);
 # the first instance only serves RPMB and is restarted at post-fs-data via
