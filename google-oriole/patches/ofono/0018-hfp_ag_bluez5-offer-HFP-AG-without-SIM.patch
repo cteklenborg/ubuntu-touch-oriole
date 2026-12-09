@@ -1,0 +1,120 @@
+Description: hfp_ag_bluez5: offer HFP AG without a ready SIM
+ Headsets such as the Pixel Buds look up the Hands-Free Audio Gateway after
+ connecting on their own and drop the link when it is missing. Register the
+ profile as soon as a voice call capable modem exists, like Android does.
+Author: cteklenborg <45346433-cteklenborg@users.noreply.gitlab.com>
+Forwarded: not-yet
+---
+--- a/ofono/plugins/hfp_ag_bluez5.c
++++ b/ofono/plugins/hfp_ag_bluez5.c
+@@ -356,23 +356,33 @@
+ 	{ }
+ };
+ 
+-static void sim_state_watch(enum ofono_sim_state new_state, void *data)
++static void hfp_ag_modem_remove(struct ofono_modem *modem)
+ {
+-	struct ofono_modem *modem = data;
+ 	DBusConnection *conn = ofono_dbus_get_connection();
+ 
+-	if (new_state != OFONO_SIM_STATE_READY) {
+-		if (modems == NULL)
+-			return;
+-
+-		modems = g_list_remove(modems, modem);
+-		if (modems != NULL)
+-			return;
++	if (g_list_find(modems, modem) == NULL)
++		return;
++
++	modems = g_list_remove(modems, modem);
++	if (modems != NULL)
++		return;
++
++	bt_unregister_profile(conn, HFP_AG_EXT_PROFILE_PATH);
++}
+ 
+-		bt_unregister_profile(conn, HFP_AG_EXT_PROFILE_PATH);
++/*
++ * Offer the Hands-Free Audio Gateway as soon as a voice call capable modem
++ * exists, whatever the SIM state. Headsets (e.g. Pixel Buds) look for HFP AG
++ * after connecting on their own and drop the link after a few seconds when
++ * it is missing. Android offers HFP without a SIM as well; the emulator
++ * reports "no service" (+CIND) and emergency calls still go through the modem.
++ */
++static void hfp_ag_modem_add(struct ofono_modem *modem)
++{
++	DBusConnection *conn = ofono_dbus_get_connection();
+ 
++	if (g_list_find(modems, modem) != NULL)
+ 		return;
+-	}
+ 
+ 	if (__ofono_modem_find_atom(modem, OFONO_ATOM_TYPE_VOICECALL) == NULL)
+ 		return;
+@@ -389,6 +399,12 @@
+ 					HFP_AG_EXT_PROFILE_PATH, NULL, 0);
+ }
+ 
++static void sim_state_watch(enum ofono_sim_state new_state, void *data)
++{
++	/* The SIM state no longer matters, see hfp_ag_modem_add(). */
++	hfp_ag_modem_add(data);
++}
++
+ static gboolean sim_watch_remove(gpointer key, gpointer value,
+ 				gpointer user_data)
+ {
+@@ -408,7 +424,7 @@
+ 	int watch;
+ 
+ 	if (cond == OFONO_ATOM_WATCH_CONDITION_UNREGISTERED) {
+-		sim_state_watch(OFONO_SIM_STATE_NOT_PRESENT, modem);
++		hfp_ag_modem_remove(modem);
+ 
+ 		sim_watch_remove(sim, g_hash_table_lookup(sim_hash, sim), NULL);
+ 		g_hash_table_remove(sim_hash, sim);
+@@ -425,35 +441,21 @@
+ 				enum ofono_atom_watch_condition cond,
+ 				void *data)
+ {
+-	struct ofono_atom *sim_atom;
+-	struct ofono_sim *sim;
+-	struct ofono_modem *modem;
+-	DBusConnection *conn = ofono_dbus_get_connection();
++	struct ofono_modem *modem = __ofono_atom_get_modem(atom);
+ 
+-	if (cond == OFONO_ATOM_WATCH_CONDITION_UNREGISTERED)
++	if (cond == OFONO_ATOM_WATCH_CONDITION_UNREGISTERED) {
++		hfp_ag_modem_remove(modem);
+ 		return;
++	}
+ 
+ 	/*
+-	 * This logic is only intended to handle voicecall atoms
+-	 * registered in post_sim state or later
++	 * Voicecall atoms registered after the SIM atom: the SIM watch saw
++	 * no voicecall atom yet.
+ 	 */
+-	modem = __ofono_atom_get_modem(atom);
+-
+-	sim_atom = __ofono_modem_find_atom(modem, OFONO_ATOM_TYPE_SIM);
+-	if (sim_atom == NULL)
++	if (__ofono_modem_find_atom(modem, OFONO_ATOM_TYPE_SIM) == NULL)
+ 		return;
+ 
+-	sim = __ofono_atom_get_data(sim_atom);
+-	if (ofono_sim_get_state(sim) != OFONO_SIM_STATE_READY)
+-		return;
+-
+-	modems = g_list_append(modems, modem);
+-
+-	if (modems->next != NULL)
+-		return;
+-
+-	bt_register_profile(conn, HFP_AG_UUID, HFP_VERSION_1_7, "hfp_ag",
+-					HFP_AG_EXT_PROFILE_PATH, NULL, 0);
++	hfp_ag_modem_add(modem);
+ }
+ 
+ static void modem_watch(struct ofono_modem *modem, gboolean added, void *user)

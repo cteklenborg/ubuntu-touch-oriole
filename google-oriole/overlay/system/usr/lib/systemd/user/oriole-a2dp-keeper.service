@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep Bluetooth headsets on A2DP after they reconnect on their own
+# Headsets that set up A2DP themselves on reconnect race BlueZ's own setup and
+# drop A2DP after a few seconds; see /usr/libexec/oriole/a2dp-keeper.py.
+PartOf=graphical-session.target
+After=pulseaudio.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/libexec/oriole/a2dp-keeper.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

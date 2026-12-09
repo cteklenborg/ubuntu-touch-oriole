@@ -17,7 +17,7 @@ Geräteanpassung (Halium 16, Ubuntu Touch 24.04-2.x) für das Google Pixel 6
 |---|---|
 | Boot, Display (1080×2400), Touch, Lomiri | ✅ |
 | WLAN | ✅ (nur `wlan0`; Hotspot noch nicht) |
-| Bluetooth | ✅ (Scan, Koppeln) |
+| Bluetooth | ✅ Scan, Koppeln, Kopfhörer (A2DP ohne Aussetzer neben WLAN, HFP auch ohne SIM) |
 | Lautsprecher, Mikrofon | ✅ / erkannt |
 | Haupt- und Frontkamera, Fotos | ✅ |
 | Akku-Anzeige | ✅ |
@@ -72,6 +72,18 @@ Der Goodix-UDFPS-Sensor braucht unter Halium vier Ergänzungen:
 
 Quellen der beiden Hilfsprogramme: Projekt `ubuntu-touch-fingerprint`.
 
+## Bluetooth-Kopfhörer – was angepasst ist
+
+Getestet mit Pixel Buds Pro 2.
+
+| Problem | Ursache | Lösung |
+|---|---|---|
+| Ton setzt aus, solange WLAN (2,4 GHz) aktiv ist | Android schickt beim A2DP-Start den Broadcom-Befehl `HCI_BRCM_SET_ACL_PRIORITY` (0xFC57), BlueZ nicht; ohne ihn verliert die Audio-Verbindung gegen WLAN | `oriole-brcm-a2dp-priority.service` (`usr/libexec/oriole/brcm-a2dp-priority.py`): sendet den Befehl genau einmal je Verbindung, nur bei Broadcom-Controllern |
+| Kopfhörer trennen sich ein paar Sekunden nach dem automatischen Verbinden | oFono bietet HFP (Freisprechen) nur bei bereiter SIM an | `patches/ofono/` – HFP AG, sobald ein anrufbares Modem da ist; `tools/ofono-hfp-payload.sh` baut `ofonod`, `local-patches` bindet es nur über die passende Stock-Datei |
+| Nach dem automatischen Verbinden läuft der Ton über den Lautsprecher | Kopfhörer und BlueZ richten A2DP gleichzeitig ein; der Kopfhörer schließt A2DP danach wieder, PulseAudio bleibt auf „off“ | Benutzerdienst `oriole-a2dp-keeper.service`: verbindet A2DP vom Telefon aus neu und stellt die Karte auf `a2dp_sink` (höchstens 3 Versuche je Verbindung) |
+
+Offen: Das Bluetooth-Menü oben zeigt verbundene Geräte nicht an – das ist so in `ayatana-indicator-bluetooth` (Telefon-Profil ohne Geräteliste) und betrifft alle UT-Geräte.
+
 ## Zugriff per USB
 
 usb-moded stellt RNDIS bereit: Telefon `10.15.19.82`, SSH auf **Port 8022**
@@ -85,7 +97,7 @@ usb-moded stellt RNDIS bereit: Telefon `10.15.19.82`, SSH auf **Port 8022**
 | Startmodule | `vendor-ramdisk-overlay/lib/modules/modules.load` | Reihenfolge wie Stock-`vendor_boot` (Pixel 6 hat kein `vendor_kernel_boot`) |
 | Grafik | `overlay/.../device-hacks`, `lsc-wrapper.d`, `halium-overlay` | Vendor-libc++ für Mali, `vndservicemanager` für Halium, Ersatz für `libExynosHWCService` (`hwcservice-stub/`) |
 | Audio | `halium-overlay/.../audio_policy_configuration.xml`, Kopfhörerbuchse | pulseaudio-modules-droid |
-| WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | Modulreihenfolge (Netlink 31), nur `wlan0`, `bcmbtlinux` |
+| WLAN/BT | `usr/lib/modules-load.d/oriole.conf`, NetworkManager, bluebinder | Modulreihenfolge (Netlink 31), nur `wlan0`, `bcmbtlinux`; Kopfhörer siehe oben |
 | Mobilfunk | `etc/ofono/binder.d/oriole.conf`, `oriole.yaml` (`OfonoPlugin: binder`) | HIDL-Radio über `/dev/hwbinder`, Slots `/ril_0`, `/ril_1` |
 | Kamera | `device-hacks` | `ro.product.product.*` für JPEG/EXIF der Frontkamera |
 | GPS | NetworkManager-Dispatcher | Referenzzeit nach erster Netzverbindung |

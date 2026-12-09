@@ -16,6 +16,7 @@ lomiri_qml=/usr/lib/aarch64-linux-gnu/lomiri/qml
 fingerprint_qml=/usr/lib/aarch64-linux-gnu/qt5/qml/Lomiri/Settings/Fingerprint
 biometryd=/usr/bin/biometryd
 libbiometry=/usr/lib/aarch64-linux-gnu/libbiometry.so.2.0.0
+ofonod=/usr/sbin/ofonod
 
 mounted() {
     awk -v path="$1" '$2 == path { found = 1 } END { exit !found }' /proc/mounts
@@ -89,11 +90,18 @@ case "$1" in
             bind_patch "$root/biometryd/libbiometry.so.2.0.0" "$libbiometry"
             bind_patch "$root/biometryd/biometryd" "$biometryd"
         fi
+
+        # oFono with HFP AG also without a SIM, see patches/ofono in the port.
+        if [ -f "$root/ofono/ofonod" ] && patch_applies /usr/sbin "$root/ofono.manifest"; then
+            bind_patch "$root/ofono/ofonod" "$ofonod"
+        else
+            echo "leaving $ofonod alone"
+        fi
         ;;
     umount)
         # A running shell keeps the QML plugins mapped, so detach rather than
         # fail and leave the rest of the patches in place.
-        for target in "$biometryd" "$libbiometry" "$fingerprint_qml" "$lomiri_qml" /usr/share/lomiri; do
+        for target in "$ofonod" "$biometryd" "$libbiometry" "$fingerprint_qml" "$lomiri_qml" /usr/share/lomiri; do
             while mounted "$target"; do
                 umount -l "$target" || break
             done

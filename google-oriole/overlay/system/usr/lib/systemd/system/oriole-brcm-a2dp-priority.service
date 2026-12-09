@@ -1,0 +1,14 @@
+[Unit]
+Description=Broadcom Bluetooth: high ACL priority for audio links (BT/WLAN coexistence)
+# Android sends HCI_BRCM_SET_ACL_PRIORITY (0xFC57) when A2DP starts; BlueZ does
+# not. Without it A2DP drops out whenever WLAN on 2.4 GHz is busy.
+After=bluetooth.service
+BindsTo=bluetooth.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/libexec/oriole/brcm-a2dp-priority.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=bluetooth.service

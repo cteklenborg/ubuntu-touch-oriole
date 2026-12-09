@@ -1,7 +1,7 @@
 [Unit]
 Description=Mount compatible local file patches over rootfs
 ConditionPathIsDirectory=/usr/lib/local-patches
-Before=lightdm.service biometryd.service
+Before=lightdm.service biometryd.service ofono.service
 
 [Service]
 Type=oneshot

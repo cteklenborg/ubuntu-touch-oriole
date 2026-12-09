@@ -13,6 +13,9 @@ set -xe
 # SHA-256 stehen in tools/local-patches-payload.sh; die Binärdateien landen nur im
 # (nicht versionierten) Overlay-Unterordner usr/lib/local-patches/<set>/.
 ./tools/local-patches-payload.sh workdir/downloads/local-patches-debs overlay/system
+# Bluetooth-Headsets: ofonod mit HFP AG auch ohne SIM (patches/ofono), per Docker
+# gegen einen arm64-Sysroot gebaut; landet ebenfalls unter usr/lib/local-patches/.
+./tools/ofono-hfp-payload.sh workdir/downloads overlay/system
 
 chmod -R u+rwX,go+rX,go-w overlay ramdisk-overlay ramdisk-recovery-overlay 2>/dev/null || true
 
